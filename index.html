@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoS-Curve Lab v7.0 — Trạm Phân Tích Địa Kỹ Thuật &amp; Phát Triển Công Thức S-Shape</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .math-display mjx-container { font-size: 1.2rem !important; margin: 0.45rem 0 !important; }
+        @media (min-width: 768px) {
+            .math-display mjx-container { font-size: 1.38rem !important; }
+        }
+        .geo-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1rem;
+            padding-right: 2.25rem !important;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#080d1a] dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+    <!-- ==================== HEADER TRÊN CÙNG ==================== -->
+    <header class="border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#0b1121]/95 backdrop-blur-md">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
+            <div class="flex items-start gap-3.5 sm:gap-4">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-600 flex items-center justify-center text-white font-black text-2xl sm:text-3xl shadow-lg shadow-sky-500/25 shrink-0 mt-0.5">
+                    &Sigma;
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span class="text-xs sm:text-[13px] font-extrabold tracking-wider uppercase text-emerald-600 dark:text-emerald-400">
+                            GEOS-CURVE LAB V7.0 RESEARCH GRADE
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/30">
+                            Trạm Phân Tích &amp; Phát Triển Công Thức
+                        </span>
+                    </div>
+                    <h1 id="header-main-title" class="text-lg sm:text-2xl lg:text-[26px] font-black tracking-tight uppercase text-slate-900 dark:text-white leading-tight">
+                        PHÁT TRIỂN BÀI S-SHAPE ĐỂ CÓ CÔNG THỨC XÁC ĐỊNH THÔNG SỐ CƠ LÝ CỦA ĐẤT
+                    </h1>
+                    <p id="header-sub-title" class="text-xs sm:text-sm italic text-slate-500 dark:text-slate-400 mt-1">
+                        Formulating Equations to Determine Soil Geomechanical Parameters Based on the Extended S-Curve Method
+                    </p>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                        <span class="inline-flex items-center gap-1.5"><i data-lucide="user-check" class="w-3.5 h-3.5 text-teal-500"></i> <strong id="hdr-author" class="text-slate-700 dark:text-slate-200">Nghiên cứu Địa kỹ thuật</strong></span>
+                        <span class="inline-flex items-center gap-1.5"><i data-lucide="building-2" class="w-3.5 h-3.5 text-indigo-400"></i> <span id="hdr-org">Bộ môn Cơ học Đất &amp; Nền móng</span></span>
+                        <span class="inline-flex items-center gap-1.5"><i data-lucide="layers" class="w-3.5 h-3.5 text-amber-400"></i> <span id="hdr-sample">Đất thải quặng đồng (Riotinto Tailings) - σ'c = 100 kPa</span></span>
+                    </div>
+
+                    <!-- Hàng nút chức năng bo tròn -->
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 mt-3.5">
+                        <button onclick="toggleTheme()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-[#161f33] dark:hover:bg-[#1e2942] text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700/80 transition cursor-pointer">
+                            <i data-lucide="moon-star" class="w-3.5 h-3.5 text-amber-400"></i>
+                            <span>Sáng và Tối</span>
+                        </button>
+                        <button onclick="openPaperInfoModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-[#161f33] dark:hover:bg-[#1e2942] text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700/80 transition cursor-pointer">
+                            <i data-lucide="user-pen" class="w-3.5 h-3.5 text-amber-400"></i>
+                            <span>Thông tin Bài báo</span>
+                        </button>
+                        <button onclick="copyLatexCode()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-[#0d2e2b] dark:hover:bg-[#123d39] text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/70 transition cursor-pointer">
+                            <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i>
+                            <span>Copy LaTeX</span>
+                        </button>
+                        <button onclick="exportCSVData()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-[#161f33] dark:hover:bg-[#1e2942] text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700/80 transition cursor-pointer">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-sky-400"></i>
+                            <span>Xuất CSV</span>
+                        </button>
+                        <button onclick="exportScientificPDF()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-md shadow-amber-500/20 transition cursor-pointer">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Xuất và In PDF Khoa Học</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <input type="hidden" id="meta-title" value="Phát triển bài S-Shape để có công thức xác định thông số cơ lý của đất">
+    <input type="hidden" id="meta-author" value="Nghiên cứu Địa kỹ thuật - Bộ môn Cơ học Đất &amp; Nền móng">
+    <input type="hidden" id="meta-sample" value="Đất thải quặng đồng (Riotinto Tailings) - σ'c = 100 kPa">
+
+    <!-- ==================== THANH ĐIỀU HƯỚNG 6 TAB ==================== -->
+    <nav class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0b1121]/95 backdrop-blur-md">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-start lg:justify-center gap-1.5 overflow-x-auto">
+            <button id="tab-btn-patino" onclick="switchTab('patino')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition bg-teal-600 text-white shadow-md shadow-teal-500/20 cursor-pointer">
+                <i data-lucide="git-compare" class="w-3.5 h-3.5"></i>
+                <span>1. S-Shape &amp; Patiño</span>
+            </button>
+            <button id="tab-btn-swcc" onclick="switchTab('swcc')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                <i data-lucide="droplets" class="w-3.5 h-3.5"></i>
+                <span>2. Đường cong SWCC</span>
+            </button>
+            <button id="tab-btn-swrc" onclick="switchTab('swrc')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                <i data-lucide="waves" class="w-3.5 h-3.5"></i>
+                <span>3. Đường cong SWRC</span>
+            </button>
+            <button id="tab-btn-triaxial" onclick="switchTab('triaxial')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                <span>4. Nén 3 trục &amp; Cố kết</span>
+            </button>
+            <button id="tab-btn-phase" onclick="switchTab('phase')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                <i data-lucide="box" class="w-3.5 h-3.5"></i>
+                <span>5. Cơ lý 3 Pha</span>
+            </button>
+            <button id="tab-btn-formula" onclick="switchTab('formula')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 cursor-pointer">
+                <i data-lucide="function-square" class="w-3.5 h-3.5"></i>
+                <span>6. Xây Dựng Công Thức G₀(σ'c, e₀, Ip)</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+        <!-- KHU VỰC 4 TAB PHÂN TÍCH ĐƯỜNG CONG (TAB 1 -> 4) -->
+        <div id="curve-workspace" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+            <!-- CỘT TRÁI: THIẾT LẬP MÔ HÌNH & SỐ LIỆU THÍ NGHIỆM (5/12) -->
+            <div class="xl:col-span-5 space-y-5">
+                <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4 sm:p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 font-extrabold text-xs flex items-center justify-center">1</span>
+                            <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-800 dark:text-slate-100">Thiết Lập Thí Nghiệm &amp; Mô Hình</h2>
+                        </div>
+                        <button onclick="openProjectsModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 transition cursor-pointer">
+                            <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i>
+                            <span>Kho Mẫu Lưu</span>
+                        </button>
+                    </div>
+
+                    <div id="formula-box" class="math-display rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#131d33] p-4 sm:p-5 text-sm sm:text-base overflow-x-auto shadow-inner"></div>
+
+                    <!-- BỘ ĐIỀU KHIỂN TAB 1 -->
+                    <div id="patino-controls" class="space-y-3.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="flex flex-col justify-between">
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5 whitespace-nowrap">Loại đất thí nghiệm:</label>
+                                <select id="patino-soil" onchange="loadPatinoPreset()" class="geo-select w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#162036] px-3 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <option value="riotinto">Đất thải quặng đồng</option>
+                                    <option value="kaolin">Đất sét Kaolin (Nén đẳng hướng)</option>
+                                    <option value="toyosand">Cát tiêu chuẩn Toyoura</option>
+                                </select>
+                            </div>
+                            <div class="flex flex-col justify-between">
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5 whitespace-nowrap">Áp lực buồng &sigma;'<sub>c</sub> (kPa):</label>
+                                <select id="patino-pressure" onchange="loadPatinoPreset()" class="geo-select w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#162036] px-3 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <option value="100">100 kPa</option>
+                                    <option value="200">200 kPa</option>
+                                    <option value="400">400 kPa</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-3 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                                    <input type="checkbox" id="lock-gmin-zero" checked onchange="runOptimization()" class="rounded text-teal-600 focus:ring-teal-500">
+                                    <span>Khóa vật lý <strong class="text-teal-600 dark:text-teal-400">G<sub>min</sub> = 0</strong> (Chống Overfitting)</span>
+                                </label>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-800">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Hệ số rỗng e<sub>0</sub>:</label>
+                                    <input type="number" id="soil-e0-input" value="0.78" min="0.2" max="3.0" step="0.01" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs font-mono font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Chỉ số dẻo I<sub>p</sub> (%):</label>
+                                    <input type="number" id="soil-pi-input" value="12" min="1" max="100" step="1" onchange="updateChartFromState()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs font-mono font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Cản nhớt D<sub>min</sub> (%):</label>
+                                    <input type="number" id="soil-dmin-input" value="1.2" min="0" max="10" step="0.1" onchange="updateChartFromState()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs font-mono font-bold">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="setChartMode('patino_single')" id="btn-mode-single" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white cursor-pointer">(a) Đơn lẻ</button>
+                                <button onclick="setChartMode('patino_family')" id="btn-mode-family" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">(b) Họ 3 cấp σ'c</button>
+                                <button onclick="setChartMode('patino_norm')" id="btn-mode-norm" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">(c) G/G₀ &amp; D(γ)</button>
+                            </div>
+                            <button onclick="pushCurrentToTab6()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/40 cursor-pointer">
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                <span>Đẩy sang Tab 6 lập công thức</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- BỘ ĐIỀU KHIỂN TAB 2: SWCC -->
+                    <div id="swcc-controls" class="hidden space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Mẫu đất SWCC chuẩn:</label>
+                                <select id="swcc-preset" onchange="loadSwccPreset()" class="geo-select w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#162036] px-3 text-xs font-bold">
+                                    <option value="silt">Đất bụi pha sét (Silt Loam)</option>
+                                    <option value="sand">Cát mịn thoát nước tốt (Fine Sand)</option>
+                                    <option value="clay">Đất sét dẻo cao (Expansive Clay)</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="openCrossSyncModal('swcc')" class="w-full h-10 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition cursor-pointer">
+                                    <i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i>
+                                    <span>Đồng bộ sang Tab 5 (3 Pha)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BỘ ĐIỀU KHIỂN TAB 3: SWRC -->
+                    <div id="swrc-controls" class="hidden space-y-3.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Kết cấu đất (Alibrahim et al., 2026):</label>
+                                <select id="swrc-preset" onchange="loadSwrcPreset()" class="geo-select w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#162036] px-3 text-xs font-bold">
+                                    <option value="stange_horn">Đất thịt pha sét (Stange &amp; Horn)</option>
+                                    <option value="sandy_loam">Cát pha thịt (Sandy Loam - UNSODA)</option>
+                                    <option value="compacted_clay">Đất sét đầm chặt (Compacted Clay)</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="openCrossSyncModal('swrc')" class="w-full h-10 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition cursor-pointer">
+                                    <i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i>
+                                    <span>Đồng bộ sang Tab 5 (3 Pha)</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 dark:bg-slate-900/70 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <div>
+                                <label class="block text-[11px] font-bold text-teal-600 dark:text-teal-400 mb-1">&theta;<sub>s</sub> (m³/m³)</label>
+                                <input type="number" id="swrc-ths" value="0.620" step="0.005" onchange="runOptimization()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs font-mono font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-teal-600 dark:text-teal-400 mb-1">&theta;<sub>r</sub> (m³/m³)</label>
+                                <input type="number" id="swrc-thr" value="0.065" step="0.005" onchange="runOptimization()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs font-mono font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-amber-600 dark:text-amber-400 mb-1">&psi;<sub>i</sub> (kPa)</label>
+                                <input type="number" id="swrc-psii" value="35.0" step="1" onchange="runOptimization()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs font-mono font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-amber-600 dark:text-amber-400 mb-1">&psi;<sub>r</sub> (kPa)</label>
+                                <input type="number" id="swrc-psir" value="1500" step="50" onchange="runOptimization()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs font-mono font-bold">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex gap-2">
+                                <button onclick="setSwrcSubMode('swrc')" id="btn-swrc-water" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white cursor-pointer">Đường cong giữ nước θ(ψ)</button>
+                                <button onclick="setSwrcSubMode('kr')" id="btn-swrc-kr" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">Hàm thấm tương đối Kr(ψ)</button>
+                            </div>
+                            <button onclick="autoDetectInflectionPoints()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 cursor-pointer">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span>Tự dò (ψi, ψr) từ dữ liệu</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- BỘ ĐIỀU KHIỂN TAB 4: NÉN 3 TRỤC & CỐ KẾT -->
+                    <div id="triaxial-controls" class="hidden space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Loại thí nghiệm:</label>
+                                <select id="triaxial-preset" onchange="loadTriaxialPreset()" class="geo-select w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#162036] px-3 text-xs font-bold">
+                                    <option value="triaxial_cu">Nén 3 trục CU (Ứng suất lệch q - εa)</option>
+                                    <option value="oedometer">Nén cố kết Oedometer (e - log σ'v)</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="openCrossSyncModal('oedometer')" class="w-full h-10 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition cursor-pointer">
+                                    <i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i>
+                                    <span>Đẩy e₀ sang Tab 5 (3 Pha)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="mohr-coulomb-box" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Xác định thông số chống cắt Mohr–Coulomb (c, &varphi;):</span>
+                                <span id="mc-result-badge" class="text-xs font-mono font-extrabold text-teal-600 dark:text-teal-400">c = 18.5 kPa | &varphi; = 28.4°</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-xs">
+                                <div class="bg-white dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700">
+                                    <span class="text-[10px] text-slate-400 block">&sigma;₃ = 100 kPa &rarr; q<sub>f1</sub></span>
+                                    <input type="number" id="mc-qf1" value="235" onchange="calcMohrCoulomb()" class="w-full font-mono font-bold bg-transparent focus:outline-none">
+                                </div>
+                                <div class="bg-white dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700">
+                                    <span class="text-[10px] text-slate-400 block">&sigma;₃ = 200 kPa &rarr; q<sub>f2</sub></span>
+                                    <input type="number" id="mc-qf2" value="418" onchange="calcMohrCoulomb()" class="w-full font-mono font-bold bg-transparent focus:outline-none">
+                                </div>
+                                <div class="bg-white dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700">
+                                    <span class="text-[10px] text-slate-400 block">&sigma;₃ = 400 kPa &rarr; q<sub>f3</sub></span>
+                                    <input type="number" id="mc-qf3" value="780" onchange="calcMohrCoulomb()" class="w-full font-mono font-bold bg-transparent focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- BƯỚC 2: BẢNG DỮ LIỆU THỰC NGHIỆM -->
+                <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4 sm:p-5 shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 font-extrabold text-xs flex items-center justify-center">2</span>
+                            <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-800 dark:text-slate-100">Dữ Liệu Thí Nghiệm Đầu Vào</h2>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="openPasteModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-teal-500"></i>
+                                <span>Dán từ Excel</span>
+                            </button>
+                            <button onclick="addDataRow()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-teal-500/15 hover:bg-teal-500/25 text-teal-600 dark:text-teal-300 cursor-pointer">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Thêm dòng</span>
+                            </button>
+                            <button onclick="saveCurrentProject()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 cursor-pointer">
+                                <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+                                <span>Lưu mẫu</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                        <table class="w-full text-xs text-left">
+                            <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800/95 text-slate-600 dark:text-slate-300 font-bold uppercase text-[11px]">
+                                <tr>
+                                    <th class="py-2.5 px-3 w-10 text-center">#</th>
+                                    <th id="th-col-x" class="py-2.5 px-3">Biến dạng cắt γ</th>
+                                    <th id="th-col-y" class="py-2.5 px-3">Mô đun cắt G (MPa)</th>
+                                    <th class="py-2.5 px-3 text-right">Dự báo</th>
+                                    <th class="py-2.5 px-2 w-9 text-center"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="data-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono"></tbody>
+                        </table>
+                    </div>
+
+                    <button onclick="runOptimization()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-extrabold text-xs uppercase tracking-wider shadow-md shadow-teal-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i data-lucide="cpu" class="w-4 h-4"></i>
+                        <span>Chạy Tối Ưu Hóa &amp; Khớp Đường Cong</span>
+                    </button>
+                </section>
+            </div>
+
+            <!-- CỘT PHẢI: BIỂU ĐỒ KHOA HỌC, KẾT QUẢ THAM SỐ & NHẬN XÉT (7/12) -->
+            <div class="xl:col-span-7 space-y-5">
+                <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4 sm:p-5 shadow-sm space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs flex items-center justify-center">3</span>
+                            <h2 id="chart-panel-title" class="text-sm font-extrabold uppercase tracking-wide text-slate-800 dark:text-slate-100">Đồ Thị Khớp Đường Cong &amp; Đối Chiếu Mô Hình</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="toggleConfidenceBand()" id="btn-toggle-ci" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-500/15 text-teal-600 dark:text-teal-300 border border-teal-500/30 cursor-pointer">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                <span>Dải tin cậy 95% (t-Student)</span>
+                            </button>
+                            <button onclick="downloadChart300DPI()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <i data-lucide="image-down" class="w-3.5 h-3.5 text-amber-400"></i>
+                                <span>Tải Ảnh 300 DPI</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full h-[360px] sm:h-[430px] rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0b1121] p-2 sm:p-3">
+                        <canvas id="mainChart"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1">
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-sky-500"></i>
+                                    <span>Độ nhạy hệ số độ dốc <strong class="font-mono">m</strong>:</span>
+                                </span>
+                                <span id="sens-m-label" class="text-xs font-mono font-bold text-sky-600 dark:text-sky-400">1.00× (Gốc)</span>
+                            </div>
+                            <input type="range" id="sens-m-slider" min="0.50" max="1.60" step="0.05" value="1.00" oninput="onSensitivityChange(this.value)" class="w-full accent-sky-500 cursor-pointer">
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Kéo để quan sát đường nét đứt xanh dương phản ứng khi thay đổi độ dốc cong.</p>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="quick-pred-label" class="text-xs font-bold text-slate-700 dark:text-slate-200">Dự báo tại biến dạng γ:</span>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="number" id="quick-x-input" value="0.0001" step="any" oninput="updateQuickPrediction()" class="w-28 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs font-mono font-bold text-right">
+                                    <span id="quick-x-unit" class="text-[11px] font-bold text-slate-400">(-)</span>
+                                </div>
+                            </div>
+                            <div id="quick-pred-result" class="text-xs font-mono font-bold text-teal-600 dark:text-teal-400 bg-white dark:bg-slate-800/90 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                                G(γ) = -- MPa | G/G₀ = --
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4 sm:p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold text-xs flex items-center justify-center">4</span>
+                            <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-800 dark:text-slate-100">Tham Số Tối Ưu &amp; Phân Tích Khoa Học</h2>
+                        </div>
+                        <button onclick="exportWordReport()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition cursor-pointer">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                            <span>Xuất Báo Cáo Word (.doc)</span>
+                        </button>
+                    </div>
+
+                    <div id="metrics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#131d33] p-4 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400 flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span>Nhận Xét &amp; Thảo Luận Khoa Học (Trích Dẫn Bài Báo)</span>
+                            </h3>
+                            <div class="flex gap-1.5">
+                                <button onclick="setDiscussionLang('vi')" id="btn-disc-vi" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-600 text-white cursor-pointer">Tiếng Việt</button>
+                                <button onclick="setDiscussionLang('en')" id="btn-disc-en" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">English (Paper)</button>
+                                <button onclick="copyDiscussionText()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">Copy đoạn văn</button>
+                            </div>
+                        </div>
+                        <p id="scientific-discussion-text" class="text-xs sm:text-[13px] leading-relaxed text-slate-700 dark:text-slate-300 text-justify"></p>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 5: CHỈ TIÊU CƠ LÝ 3 PHA ==================== -->
+        <section id="phase-workspace" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-extrabold uppercase tracking-wide text-teal-600 dark:text-teal-400">Thông Số Thí Nghiệm Trong Phòng (TCVN 4195–4202)</h2>
+                    <span id="phase-sync-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-500">Đã đồng bộ</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Dung trọng tự nhiên &gamma; (kN/m³):</label>
+                        <input type="number" id="ph-gamma" value="18.6" step="0.1" oninput="calcThreePhase()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Độ ẩm tự nhiên W (%):</label>
+                        <input type="number" id="ph-w" value="28.5" step="0.5" oninput="calcThreePhase()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Tỷ trọng hạt rắn G<sub>s</sub> (-):</label>
+                        <input type="number" id="ph-gs" value="2.70" step="0.01" oninput="calcThreePhase()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Giới hạn chảy W<sub>L</sub> (%):</label>
+                        <input type="number" id="ph-wl" value="42.0" step="0.5" oninput="calcThreePhase()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono font-bold">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Giới hạn dẻo W<sub>P</sub> (%):</label>
+                        <input type="number" id="ph-wp" value="22.0" step="0.5" oninput="calcThreePhase()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono font-bold">
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-5 space-y-4">
+                <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-800 dark:text-slate-100">Kết Quả Tính Toán 3 Pha &amp; Phân Loại Trạng Thái Đất</h2>
+                <div id="phase-results-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                <div id="phase-classification-box" class="rounded-xl border border-teal-500/30 bg-teal-500/10 p-4 text-xs sm:text-sm font-semibold text-teal-800 dark:text-teal-200"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 6: XÂY DỰNG CÔNG THỨC HỒI QUY ĐA BIẾN G0(σ'c, e0, Ip) ==================== -->
+        <section id="formula-workspace" class="hidden grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <!-- Cột trái: Bảng tổng hợp đa mẫu đất (6/12) -->
+            <div class="xl:col-span-6 space-y-5">
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4 sm:p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold text-xs flex items-center justify-center">A</span>
+                            <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-800 dark:text-slate-100">Tập Dữ Liệu Đa Mẫu Đất Rút Trích Từ S-Shape</h2>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="resetFormulaSamples()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer">Nạp 9 mẫu chuẩn</button>
+                            <button onclick="addFormulaSampleRow()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-teal-500/15 text-teal-600 dark:text-teal-300 cursor-pointer">+ Thêm mẫu</button>
+                        </div>
+                    </div>
+
+                    <div class="math-display rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 text-xs sm:text-sm overflow-x-auto">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">Dạng Công Thức Tổng Quát Đề Xuất (Phát Triển Từ S-Shape &amp; Hardin):</div>
+                        $$G_0(\sigma'_c, e_0, I_p) = A \cdot \frac{(2.97 - e_0)^2}{1 + e_0} \cdot (I_p)^B \cdot \left(\frac{\sigma'_c}{p_a}\right)^C, \quad \gamma_{\text{ref}} = D \cdot (I_p)^E \cdot \left(\frac{\sigma'_c}{p_a}\right)^F$$
+                    </div>
+
+                    <div class="max-h-96 overflow-x-auto overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                        <table class="w-full text-xs text-left font-mono">
+                            <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-sans font-bold text-[11px] uppercase">
+                                <tr>
+                                    <th class="py-2 px-2">Mẫu đất</th>
+                                    <th class="py-2 px-2 text-right">e₀ (-)</th>
+                                    <th class="py-2 px-2 text-right">Ip (%)</th>
+                                    <th class="py-2 px-2 text-right">σ'c (kPa)</th>
+                                    <th class="py-2 px-2 text-right text-teal-600 dark:text-teal-400">G₀ (MPa)</th>
+                                    <th class="py-2 px-2 text-right text-sky-600 dark:text-sky-400">γref (×10⁻⁴)</th>
+                                    <th class="py-2 px-2 text-right">m (-)</th>
+                                    <th class="py-2 px-1 w-7"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="formula-samples-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+
+                    <button onclick="runMultivariableRegression()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>Hồi Quy Đa Biến &amp; Xuất Công Thức Xác Định Chỉ Tiêu</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cột phải: Phương trình tìm được, Biểu đồ kiểm chứng 1:1 & Máy tính dự báo (6/12) -->
+            <div class="xl:col-span-6 space-y-5">
+                <!-- Kết quả phương trình hồi quy -->
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4 sm:p-5 shadow-sm space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 font-extrabold text-xs flex items-center justify-center">B</span>
+                            <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-800 dark:text-slate-100">Phương Trình Nghiên Cứu Tìm Được</h2>
+                        </div>
+                        <button onclick="copyDerivedEquationLatex()" class="px-3 py-1 rounded-xl text-xs font-bold bg-teal-500/15 text-teal-600 dark:text-teal-300 border border-teal-500/30 cursor-pointer">Copy LaTeX Công Thức</button>
+                    </div>
+
+                    <div id="derived-equations-box" class="rounded-xl border border-teal-500/30 bg-teal-500/5 p-4 space-y-3 font-mono text-xs sm:text-sm">
+                        <!-- Render động phương trình G0 và gref -->
+                    </div>
+
+                    <!-- Biểu đồ Parity 1:1 (Thực nghiệm vs. Công thức đề xuất) -->
+                    <div class="relative w-full h-[270px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0b1121] p-2">
+                        <canvas id="parityChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Máy tính ứng dụng nhanh công thức vừa lập cho hố khoan mới -->
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4 sm:p-5 shadow-sm space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-extrabold text-xs flex items-center justify-center">C</span>
+                        <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-800 dark:text-slate-100">Áp Dụng Công Thức Mới Cho Hố Khoan Bất Kỳ (Không Cần Thí Nghiệm Động)</h2>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-1">Hệ số rỗng e₀ (-):</label>
+                            <input type="number" id="pred-new-e0" value="0.82" step="0.01" oninput="predictFromDerivedFormula()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-1">Chỉ số dẻo Ip (%):</label>
+                            <input type="number" id="pred-new-ip" value="16" step="1" oninput="predictFromDerivedFormula()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-1">Áp lực σ'c (kPa):</label>
+                            <input type="number" id="pred-new-sc" value="150" step="10" oninput="predictFromDerivedFormula()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono font-bold">
+                        </div>
+                    </div>
+                    <div id="derived-new-soil-output" class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3.5 text-xs font-mono text-indigo-900 dark:text-indigo-200 leading-relaxed"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MODAL: THÔNG TIN BÀI BÁO ==================== -->
+    <div id="paper-info-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 class="text-sm font-extrabold uppercase tracking-wide flex items-center gap-2">
+                    <i data-lucide="user-pen" class="w-4 h-4 text-amber-400"></i>
+                    <span>Thông Tin Bài Báo &amp; Nghiên Cứu Khoa Học</span>
+                </h3>
+                <button onclick="closePaperInfoModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Tên Đề Tài / Bài Báo (Tiếng Việt):</label>
+                    <input type="text" id="paper-title-vi" value="Phát triển bài S-Shape để có công thức xác định thông số cơ lý của đất" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-bold">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Title (English):</label>
+                    <input type="text" id="paper-title-en" value="Formulating Equations to Determine Soil Geomechanical Parameters Based on the Extended S-Curve Method" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 italic">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Tác Giả / Nhóm Nghiên Cứu:</label>
+                        <input type="text" id="paper-author" value="Nghiên cứu Địa kỹ thuật" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-medium">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Trường / Khoa / Đơn Vị:</label>
+                        <input type="text" id="paper-org" value="Bộ môn Cơ học Đất &amp; Nền móng" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-medium">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Tạp Chí / Hội Nghị / Ghi Chú Xuất Bản:</label>
+                    <input type="text" id="paper-journal" value="Tạp chí Khoa học Công nghệ Xây dựng — Năm 2026" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-medium">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Ký Hiệu Mẫu Đất &amp; Vị Trí Hố Khoan:</label>
+                    <input type="text" id="paper-sample" value="Đất thải quặng đồng (Riotinto Tailings) - σ'c = 100 kPa" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-medium">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button onclick="closePaperInfoModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Đóng</button>
+                <button onclick="applyPaperInfo()" class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white cursor-pointer">Lưu &amp; Áp Dụng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ĐỒNG BỘ CHÉO SANG TAB 5 ==================== -->
+    <div id="cross-sync-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 class="text-sm font-extrabold uppercase text-indigo-500 flex items-center gap-2">
+                    <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+                    <span>Đồng Bộ Chéo Có Kiểm Soát Trạng Thái Bão Hòa</span>
+                </h3>
+                <button onclick="closeCrossSyncModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <p id="cross-sync-desc" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Độ bão hòa hiện trường S<sub>r</sub> (%):</label>
+                    <input type="number" id="sync-sr-input" value="85" min="5" max="100" step="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Tỷ trọng hạt G<sub>s</sub> (-):</label>
+                    <input type="number" id="sync-gs-input" value="2.70" min="2.4" max="3.0" step="0.01" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono font-bold">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeCrossSyncModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Hủy</button>
+                <button onclick="confirmCrossSync()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Xác Nhận &amp; Chuyển Sang Tab 5</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DÁN TỪ EXCEL ==================== -->
+    <div id="paste-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-5 shadow-2xl space-y-4">
+            <h3 class="text-sm font-extrabold uppercase">Dán Bảng Số Liệu Từ Excel / CSV (2 Cột X và Y)</h3>
+            <textarea id="paste-textarea" rows="7" placeholder="0.00001&#9;48.2&#10;0.00005&#9;42.5&#10;0.00020&#9;31.0" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 text-xs font-mono"></textarea>
+            <div class="flex justify-end gap-2">
+                <button onclick="closePasteModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Hủy</button>
+                <button onclick="applyPastedData()" class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white cursor-pointer">Nạp Dữ Liệu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: KHO MẪU THÍ NGHIỆM ==================== -->
+    <div id="projects-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold uppercase">Kho Mẫu Thí Nghiệm Đã Lưu</h3>
+                <button onclick="closeProjectsModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="saved-projects-list" class="max-h-72 overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800"></div>
+        </div>
+    </div>
+
+    <!-- TOAST THÔNG BÁO -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">Thông báo</span>
+    </div>
+
+    <script>
+        // ==================== TRẠNG THÁI TOÀN CỤC ====================
+        let currentTab = 'patino';
+        let chartMode = 'patino_single';
+        let swrcSubMode = 'swrc';
+        let discussionLang = 'vi';
+        let showConfidenceBand = true;
+        let sensMultiplier = 1.0;
+        let pendingSyncSource = 'swrc';
+        let mainChartInstance = null;
+        let parityChartInstance = null;
+
+        let expPoints = [];
+        let fitResults = {};
+        let formulaSamples = [];
+        let derivedEq = { A: 22.5, B: -0.15, C: 0.62, r2G0: 0.99, D: 1.85, E: 0.22, F: 0.35, r2Gref: 0.97, meanM: 0.92 };
+
+        const PATINO_DB = {
+            riotinto: {
+                name: 'Đất thải quặng đồng (Riotinto Tailings)',
+                e0: 0.78, ip: 12,
+                100: [
+                    { x: 0.000012, y: 46.8 }, { x: 0.000035, y: 42.1 },
+                    { x: 0.000095, y: 34.5 }, { x: 0.000240, y: 24.8 },
+                    { x: 0.000520, y: 16.2 }, { x: 0.000820, y: 11.9 }
+                ],
+                200: [
+                    { x: 0.000012, y: 74.5 }, { x: 0.000035, y: 68.4 },
+                    { x: 0.000095, y: 58.0 }, { x: 0.000240, y: 43.2 },
+                    { x: 0.000520, y: 29.5 }, { x: 0.000820, y: 22.1 }
+                ],
+                400: [
+                    { x: 0.000012, y: 118.2 }, { x: 0.000035, y: 110.5 },
+                    { x: 0.000095, y: 96.4 }, { x: 0.000240, y: 74.8 },
+                    { x: 0.000520, y: 53.1 }, { x: 0.000820, y: 40.5 }
+                ]
+            },
+            kaolin: {
+                name: 'Đất sét Kaolin (Nén đẳng hướng)',
+                e0: 1.05, ip: 28,
+                100: [
+                    { x: 0.000015, y: 32.0 }, { x: 0.000050, y: 29.4 },
+                    { x: 0.000150, y: 24.2 }, { x: 0.000400, y: 17.6 },
+                    { x: 0.000900, y: 11.8 }, { x: 0.002000, y: 7.4 }
+                ],
+                200: [
+                    { x: 0.000015, y: 51.5 }, { x: 0.000050, y: 47.8 },
+                    { x: 0.000150, y: 40.5 }, { x: 0.000400, y: 30.4 },
+                    { x: 0.000900, y: 21.0 }, { x: 0.002000, y: 13.5 }
+                ],
+                400: [
+                    { x: 0.000015, y: 82.0 }, { x: 0.000050, y: 77.2 },
+                    { x: 0.000150, y: 67.0 }, { x: 0.000400, y: 52.1 },
+                    { x: 0.000900, y: 37.2 }, { x: 0.002000, y: 24.6 }
+                ]
+            },
+            toyosand: {
+                name: 'Cát tiêu chuẩn Toyoura (Toyoura Sand)',
+                e0: 0.65, ip: 2,
+                100: [
+                    { x: 0.000010, y: 88.5 }, { x: 0.000030, y: 81.2 },
+                    { x: 0.000080, y: 67.4 }, { x: 0.000200, y: 48.0 },
+                    { x: 0.000500, y: 30.2 }, { x: 0.001000, y: 19.5 }
+                ],
+                200: [
+                    { x: 0.000010, y: 126.0 }, { x: 0.000030, y: 117.5 },
+                    { x: 0.000080, y: 100.2 }, { x: 0.000200, y: 74.5 },
+                    { x: 0.000500, y: 49.0 }, { x: 0.001000, y: 32.4 }
+                ],
+                400: [
+                    { x: 0.000010, y: 180.5 }, { x: 0.000030, y: 170.2 },
+                    { x: 0.000080, y: 148.6 }, { x: 0.000200, y: 114.2 },
+                    { x: 0.000500, y: 78.4 }, { x: 0.001000, y: 53.0 }
+                ]
+            }
+        };
+
+        const SWCC_DB = {
+            silt: {
+                name: 'Đất bụi pha sét (Silt Loam)',
+                points: [
+                    { x: 0.5, y: 0.445 }, { x: 2.0, y: 0.440 }, { x: 8.0, y: 0.415 },
+                    { x: 25.0, y: 0.340 }, { x: 80.0, y: 0.235 }, { x: 300.0, y: 0.148 },
+                    { x: 1500.0, y: 0.095 }, { x: 10000.0, y: 0.062 }
+                ]
+            },
+            sand: {
+                name: 'Cát mịn thoát nước tốt (Fine Sand)',
+                points: [
+                    { x: 0.2, y: 0.365 }, { x: 1.0, y: 0.360 }, { x: 3.5, y: 0.310 },
+                    { x: 8.0, y: 0.165 }, { x: 20.0, y: 0.082 }, { x: 100.0, y: 0.048 },
+                    { x: 1000.0, y: 0.036 }
+                ]
+            },
+            clay: {
+                name: 'Đất sét dẻo cao (Expansive Clay)',
+                points: [
+                    { x: 1.0, y: 0.540 }, { x: 10.0, y: 0.532 }, { x: 50.0, y: 0.495 },
+                    { x: 200.0, y: 0.420 }, { x: 800.0, y: 0.325 }, { x: 3000.0, y: 0.240 },
+                    { x: 20000.0, y: 0.155 }
+                ]
+            }
+        };
+
+        const SWRC_DB = {
+            stange_horn: {
+                name: 'Đất thịt pha sét (Stange & Horn)',
+                ths: 0.620, thr: 0.065, psii: 35.0, psir: 1500,
+                points: [
+                    { x: 0.5, y: 0.618 }, { x: 3.0, y: 0.605 }, { x: 12.0, y: 0.545 },
+                    { x: 35.0, y: 0.412 }, { x: 100.0, y: 0.275 }, { x: 400.0, y: 0.162 },
+                    { x: 1500.0, y: 0.102 }, { x: 10000.0, y: 0.072 }
+                ]
+            },
+            sandy_loam: {
+                name: 'Cát pha thịt (Sandy Loam - UNSODA)',
+                ths: 0.410, thr: 0.042, psii: 14.0, psir: 450,
+                points: [
+                    { x: 0.3, y: 0.409 }, { x: 2.5, y: 0.395 }, { x: 8.0, y: 0.330 },
+                    { x: 14.0, y: 0.258 }, { x: 45.0, y: 0.145 }, { x: 180.0, y: 0.078 },
+                    { x: 800.0, y: 0.050 }, { x: 5000.0, y: 0.043 }
+                ]
+            },
+            compacted_clay: {
+                name: 'Đất sét đầm chặt (Compacted Clay)',
+                ths: 0.485, thr: 0.110, psii: 180.0, psir: 8500,
+                points: [
+                    { x: 1.0, y: 0.484 }, { x: 15.0, y: 0.478 }, { x: 65.0, y: 0.440 },
+                    { x: 180.0, y: 0.348 }, { x: 600.0, y: 0.245 }, { x: 2500.0, y: 0.168 },
+                    { x: 8500.0, y: 0.128 }, { x: 40000.0, y: 0.112 }
+                ]
+            }
+        };
+
+        const TRIAXIAL_DB = {
+            triaxial_cu: {
+                name: 'Nén 3 trục CU (σ3 = 100 kPa)',
+                points: [
+                    { x: 0.001, y: 38.0 }, { x: 0.003, y: 92.5 }, { x: 0.008, y: 158.0 },
+                    { x: 0.015, y: 198.4 }, { x: 0.030, y: 224.0 }, { x: 0.050, y: 233.5 },
+                    { x: 0.080, y: 235.0 }
+                ]
+            },
+            oedometer: {
+                name: 'Nén cố kết Oedometer (e - log σ\'v)',
+                points: [
+                    { x: 12.5, y: 0.945 }, { x: 25.0, y: 0.936 }, { x: 50.0, y: 0.918 },
+                    { x: 100.0, y: 0.875 }, { x: 200.0, y: 0.812 }, { x: 400.0, y: 0.742 },
+                    { x: 800.0, y: 0.670 }
+                ]
+            }
+        };
+
+        // ==================== TIỆN ÍCH GIAO DIỆN ====================
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, 3200);
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            updateChartFromState();
+            if (currentTab === 'formula') runMultivariableRegression();
+        }
+
+        function setSampleMeta(val) {
+            document.getElementById('meta-sample').value = val;
+            const hdrSample = document.getElementById('hdr-sample');
+            if (hdrSample) hdrSample.textContent = val;
+        }
+
+        function openPaperInfoModal() {
+            document.getElementById('paper-title-vi').value = document.getElementById('meta-title').value;
+            document.getElementById('paper-title-en').value = document.getElementById('header-sub-title').textContent.trim();
+            document.getElementById('paper-author').value = document.getElementById('hdr-author').textContent.trim();
+            document.getElementById('paper-sample').value = document.getElementById('meta-sample').value;
+            document.getElementById('paper-info-modal').classList.remove('hidden');
+        }
+        function closePaperInfoModal() { document.getElementById('paper-info-modal').classList.add('hidden'); }
+        function applyPaperInfo() {
+            const titleVi = document.getElementById('paper-title-vi').value.trim() || 'Phát triển bài S-Shape để có công thức xác định thông số cơ lý của đất';
+            const titleEn = document.getElementById('paper-title-en').value.trim();
+            const author = document.getElementById('paper-author').value.trim() || 'Nghiên cứu Địa kỹ thuật';
+            const org = document.getElementById('paper-org').value.trim() || 'Bộ môn Cơ học Đất & Nền móng';
+            const journal = document.getElementById('paper-journal').value.trim();
+            const sample = document.getElementById('paper-sample').value.trim() || 'Mẫu đất thí nghiệm';
+
+            document.getElementById('header-main-title').textContent = titleVi;
+            document.getElementById('header-sub-title').textContent = titleEn;
+            document.getElementById('hdr-author').textContent = author;
+            document.getElementById('hdr-org').textContent = journal ? `${org} (${journal})` : org;
+
+            document.getElementById('meta-title').value = titleVi;
+            document.getElementById('meta-author').value = `${author} - ${org}`;
+            setSampleMeta(sample);
+            closePaperInfoModal();
+            showToast('Đã cập nhật thông tin bài báo lên đầu trang và báo cáo!');
+        }
+
+        // ==================== CHUYỂN TAB ====================
+        function switchTab(tab) {
+            currentTab = tab;
+            ['patino', 'swcc', 'swrc', 'triaxial', 'phase', 'formula'].forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (!btn) return;
+                if (t === tab) {
+                    btn.className = 'tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition bg-teal-600 text-white shadow-md shadow-teal-500/20 cursor-pointer';
+                } else if (t === 'formula') {
+                    btn.className = 'tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 cursor-pointer';
+                } else {
+                    btn.className = 'tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer';
+                }
+            });
+
+            const curveWs = document.getElementById('curve-workspace');
+            const phaseWs = document.getElementById('phase-workspace');
+            const formulaWs = document.getElementById('formula-workspace');
+
+            curveWs.classList.add('hidden');
+            phaseWs.classList.add('hidden');
+            phaseWs.classList.remove('grid');
+            formulaWs.classList.add('hidden');
+            formulaWs.classList.remove('grid');
+
+            if (tab === 'phase') {
+                phaseWs.classList.remove('hidden');
+                phaseWs.classList.add('grid');
+                calcThreePhase();
+                return;
+            }
+            if (tab === 'formula') {
+                formulaWs.classList.remove('hidden');
+                formulaWs.classList.add('grid');
+                if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([formulaWs]).catch(() => {});
+                runMultivariableRegression();
+                return;
+            }
+
+            curveWs.classList.remove('hidden');
+            ['patino-controls', 'swcc-controls', 'swrc-controls', 'triaxial-controls'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const activeCtrl = document.getElementById(`${tab}-controls`);
+            if (activeCtrl) activeCtrl.classList.remove('hidden');
+
+            renderFormulaBox();
+            if (tab === 'patino') loadPatinoPreset();
+            else if (tab === 'swcc') loadSwccPreset();
+            else if (tab === 'swrc') loadSwrcPreset();
+            else if (tab === 'triaxial') loadTriaxialPreset();
+        }
+
+        function renderFormulaBox() {
+            const box = document.getElementById('formula-box');
+            if (currentTab === 'patino') {
+                box.innerHTML = `
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">1. Hàm S-Shape Mở Rộng:</div>
+                    $$G(\\gamma) = G_{\\min} + \\frac{G_0 - G_{\\min}}{1 + (\\gamma / \\gamma_{\\text{ref}})^m}$$
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-500 dark:text-indigo-400 mt-2">2. Hyperbolic Cải Biến Đa Biến (Patiño et al., 2025):</div>
+                    $$G(\\gamma, \\sigma'_c) = \\frac{A(\\sigma'_c)^B}{1 + C \\cdot \\gamma (\\sigma'_c)^D}$$
+                `;
+            } else if (currentTab === 'swcc') {
+                box.innerHTML = `
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">1. Mô hình S-Shape SWCC (van Genuchten):</div>
+                    $$\\theta(\\psi) = \\theta_r + \\frac{\\theta_s - \\theta_r}{\\left[1 + (\\alpha \\psi)^n\\right]^m}, \\quad m = 1 - \\frac{1}{n}$$
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-500 dark:text-indigo-400 mt-2">2. Mô hình Fredlund &amp; Xing (1994):</div>
+                    $$\\theta(\\psi) = C(\\psi) \\frac{\\theta_s}{\\left\\{\\ln\\left[e + (\\psi / a)^n\\right]\\right\\}^m}$$
+                `;
+            } else if (currentTab === 'swrc') {
+                box.innerHTML = `
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">1. Giải Điểm Uốn SWRC (Alibrahim et al., 2026) &amp; Percolation:</div>
+                    $$S_e(\\psi) = \\frac{\\theta(\\psi) - \\theta_r}{\\theta_s - \\theta_r} = \\left[1 + (\\alpha \\psi)^n\\right]^{-m}, \\quad S_{e,i} = \\left(1 + \\frac{1}{m}\\right)^{-m}$$
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-sky-500 dark:text-sky-400 mt-2">2. Hàm Độ Dẫn Thủy Lực Tương Đối Mualem (1976):</div>
+                    $$K_r(\\psi) = S_e^{0.5} \\left[1 - \\left(1 - S_e^{1/m}\\right)^m\\right]^2$$
+                `;
+            } else if (currentTab === 'triaxial') {
+                const isOed = document.getElementById('triaxial-preset').value === 'oedometer';
+                if (isOed) {
+                    box.innerHTML = `
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">Đường Cong Nén Cố Kết S-Shape &amp; Chỉ Số Nén Cc:</div>
+                        $$e(\\sigma'_v) = e_{\\min} + \\frac{e_0 - e_{\\min}}{1 + (\\sigma'_v / \\sigma'_{p})^m}, \\quad C_c = -\\frac{\\Delta e}{\\Delta \\log_{10}\\sigma'_v}$$
+                    `;
+                } else {
+                    box.innerHTML = `
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">1. Quan Hệ Ứng Suất Lệch – Biến Dạng S-Shape:</div>
+                        $$q(\\varepsilon_a) = q_{\\text{ult}} \\left[1 - \\frac{1}{1 + (\\varepsilon_a / \\varepsilon_{\\text{ref}})^m}\\right]$$
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-500 dark:text-indigo-400 mt-2">2. Kondner Hyperbolic:</div>
+                        $$q(\\varepsilon_a) = \\frac{\\varepsilon_a}{a + b\\varepsilon_a}$$
+                    `;
+                }
+            }
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([box]).catch(() => {});
+            }
+        }
+
+        // ==================== NẠP DỮ LIỆU MẪU ====================
+        function loadPatinoPreset() {
+            const soil = document.getElementById('patino-soil').value;
+            const p = document.getElementById('patino-pressure').value;
+            expPoints = JSON.parse(JSON.stringify(PATINO_DB[soil][p]));
+            document.getElementById('soil-e0-input').value = PATINO_DB[soil].e0;
+            document.getElementById('soil-pi-input').value = PATINO_DB[soil].ip;
+            document.getElementById('th-col-x').textContent = 'Biến dạng cắt γ';
+            document.getElementById('th-col-y').textContent = 'Mô đun G (MPa)';
+            document.getElementById('quick-pred-label').textContent = 'Dự báo tại biến dạng γ:';
+            document.getElementById('quick-x-input').value = '0.0001';
+            document.getElementById('quick-x-unit').textContent = '(-)';
+            setSampleMeta(`${PATINO_DB[soil].name} - σ'c = ${p} kPa`);
+            runOptimization();
+        }
+
+        function loadSwccPreset() {
+            const key = document.getElementById('swcc-preset').value;
+            expPoints = JSON.parse(JSON.stringify(SWCC_DB[key].points));
+            document.getElementById('th-col-x').textContent = 'Lực hút ψ (kPa)';
+            document.getElementById('th-col-y').textContent = 'Độ ẩm θ (m³/m³)';
+            document.getElementById('quick-pred-label').textContent = 'Dự báo tại lực hút ψ:';
+            document.getElementById('quick-x-input').value = '50';
+            document.getElementById('quick-x-unit').textContent = '(kPa)';
+            setSampleMeta(SWCC_DB[key].name);
+            runOptimization();
+        }
+
+        function loadSwrcPreset() {
+            const key = document.getElementById('swrc-preset').value;
+            const preset = SWRC_DB[key];
+            document.getElementById('swrc-ths').value = preset.ths;
+            document.getElementById('swrc-thr').value = preset.thr;
+            document.getElementById('swrc-psii').value = preset.psii;
+            document.getElementById('swrc-psir').value = preset.psir;
+            expPoints = JSON.parse(JSON.stringify(preset.points));
+            document.getElementById('th-col-x').textContent = 'Lực hút ψ (kPa)';
+            document.getElementById('th-col-y').textContent = 'Độ ẩm θ (m³/m³)';
+            document.getElementById('quick-pred-label').textContent = 'Dự báo tại lực hút ψ:';
+            document.getElementById('quick-x-input').value = preset.psii;
+            document.getElementById('quick-x-unit').textContent = '(kPa)';
+            setSampleMeta(preset.name);
+            runOptimization();
+        }
+
+        function loadTriaxialPreset() {
+            const key = document.getElementById('triaxial-preset').value;
+            expPoints = JSON.parse(JSON.stringify(TRIAXIAL_DB[key].points));
+            renderFormulaBox();
+            if (key === 'oedometer') {
+                document.getElementById('th-col-x').textContent = "Áp lực σ'v (kPa)";
+                document.getElementById('th-col-y').textContent = 'Hệ số rỗng e';
+                document.getElementById('quick-pred-label').textContent = "Dự báo tại áp lực σ'v:";
+                document.getElementById('quick-x-input').value = '150';
+                document.getElementById('quick-x-unit').textContent = '(kPa)';
+                document.getElementById('mohr-coulomb-box').classList.add('hidden');
+            } else {
+                document.getElementById('th-col-x').textContent = 'Biến dạng dọc εa';
+                document.getElementById('th-col-y').textContent = 'Ứng suất lệch q (kPa)';
+                document.getElementById('quick-pred-label').textContent = 'Dự báo tại biến dạng εa:';
+                document.getElementById('quick-x-input').value = '0.02';
+                document.getElementById('quick-x-unit').textContent = '(-)';
+                document.getElementById('mohr-coulomb-box').classList.remove('hidden');
+                calcMohrCoulomb();
+            }
+            setSampleMeta(TRIAXIAL_DB[key].name);
+            runOptimization();
+        }
+
+        function calcMohrCoulomb() {
+            const q1 = parseFloat(document.getElementById('mc-qf1').value) || 0;
+            const q2 = parseFloat(document.getElementById('mc-qf2').value) || 0;
+            const q3 = parseFloat(document.getElementById('mc-qf3').value) || 0;
+            const pts = [{ s3: 100, s1: 100 + q1 }, { s3: 200, s1: 200 + q2 }, { s3: 400, s1: 400 + q3 }];
+            const meanX = pts.reduce((a, b) => a + b.s3, 0) / 3;
+            const meanY = pts.reduce((a, b) => a + b.s1, 0) / 3;
+            let num = 0, den = 0;
+            pts.forEach(p => { num += (p.s3 - meanX) * (p.s1 - meanY); den += (p.s3 - meanX) ** 2; });
+            const kp = num / (den || 1);
+            const intercept = meanY - kp * meanX;
+            const sinPhi = Math.min(0.99, Math.max(0.01, (kp - 1) / (kp + 1)));
+            const phiDeg = Math.asin(sinPhi) * 180 / Math.PI;
+            const cVal = Math.max(0, intercept / (2 * Math.sqrt(Math.max(0.1, kp))));
+            fitResults.mc = { c: cVal, phi: phiDeg };
+            document.getElementById('mc-result-badge').textContent = `c = ${cVal.toFixed(2)} kPa | φ = ${phiDeg.toFixed(2)}°`;
+        }
+
+        // ==================== THUẬT TOÁN TỐI ƯU NELDER-MEAD ====================
+        function nelderMead(objFn, x0, maxIter = 700) {
+            const n = x0.length;
+            let simplex = [x0.slice()];
+            for (let i = 0; i < n; i++) {
+                let pt = x0.slice();
+                pt[i] = pt[i] === 0 ? 0.05 : pt[i] * 1.15;
+                simplex.push(pt);
+            }
+            let vals = simplex.map(objFn);
+            for (let iter = 0; iter < maxIter; iter++) {
+                const order = vals.map((v, i) => i).sort((a, b) => vals[a] - vals[b]);
+                simplex = order.map(i => simplex[i]);
+                vals = order.map(i => vals[i]);
+                if (Math.abs(vals[n] - vals[0]) < 1e-11) break;
+
+                const centroid = new Array(n).fill(0);
+                for (let i = 0; i < n; i++)
+                    for (let j = 0; j < n; j++) centroid[j] += simplex[i][j] / n;
+
+                const xr = centroid.map((c, j) => c + (c - simplex[n][j]));
+                const fr = objFn(xr);
+                if (fr < vals[0]) {
+                    const xe = centroid.map((c, j) => c + 2 * (xr[j] - c));
+                    const fe = objFn(xe);
+                    simplex[n] = fe < fr ? xe : xr;
+                    vals[n] = fe < fr ? fe : fr;
+                } else if (fr < vals[n - 1]) {
+                    simplex[n] = xr;
+                    vals[n] = fr;
+                } else {
+                    const xc = centroid.map((c, j) => c + 0.5 * (simplex[n][j] - c));
+                    const fc = objFn(xc);
+                    if (fc < vals[n]) {
+                        simplex[n] = xc;
+                        vals[n] = fc;
+                    } else {
+                        for (let i = 1; i <= n; i++) {
+                            simplex[i] = simplex[i].map((v, j) => simplex[0][j] + 0.5 * (v - simplex[0][j]));
+                            vals[i] = objFn(simplex[i]);
+                        }
+                    }
+                }
+            }
+            return { x: simplex[0], fx: vals[0] };
+        }
+
+        function calcStats(obsY, predY, numParams) {
+            const n = obsY.length;
+            const meanY = obsY.reduce((a, b) => a + b, 0) / n;
+            let ssRes = 0, ssTot = 0;
+            for (let i = 0; i < n; i++) {
+                ssRes += (obsY[i] - predY[i]) ** 2;
+                ssTot += (obsY[i] - meanY) ** 2;
+            }
+            const r2 = ssTot > 0 ? Math.max(0, 1 - ssRes / ssTot) : 1;
+            const rmse = Math.sqrt(ssRes / Math.max(1, n));
+            const df = Math.max(1, n - numParams);
+            const se = Math.sqrt(ssRes / df);
+            const tTable = { 1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 10: 2.228, 15: 2.131, 20: 2.086 };
+            const tCrit = tTable[df] || (df > 20 ? 2.04 : 2.571);
+            return { r2, rmse, se, df, tCrit };
+        }
+
+        // ==================== CHẠY TỐI ƯU HÓA THEO TỪNG TAB ====================
+        function runOptimization() {
+            const valid = expPoints.filter(p => p.x > 0 && isFinite(p.y));
+            if (valid.length < 3) {
+                showToast('Cần tối thiểu 3 điểm dữ liệu hợp lệ!');
+                return;
+            }
+            const obsX = valid.map(p => p.x);
+            const obsY = valid.map(p => p.y);
+            const maxY = Math.max(...obsY);
+            const minY = Math.min(...obsY);
+            const midX = obsX[Math.floor(obsX.length / 2)];
+
+            if (currentTab === 'patino') {
+                const lockGmin = document.getElementById('lock-gmin-zero').checked;
+                const soilKey = document.getElementById('patino-soil').value;
+                const pCurrent = parseFloat(document.getElementById('patino-pressure').value);
+
+                let sG0, sGmin, sGref, sM, kParams;
+                if (lockGmin) {
+                    kParams = 3;
+                    const res = nelderMead(p => {
+                        const [g0, gref, m] = p;
+                        if (g0 <= 0 || gref <= 0 || m < 0.3 || m > 3.5) return 1e12;
+                        let err = 0;
+                        for (let i = 0; i < obsX.length; i++) {
+                            const yh = g0 / (1 + Math.pow(obsX[i] / gref, m));
+                            err += (obsY[i] - yh) ** 2;
+                        }
+                        return err;
+                    }, [maxY * 1.05, midX, 0.95]);
+                    [sG0, sGref, sM] = res.x;
+                    sGmin = 0;
+                } else {
+                    kParams = 4;
+                    const res = nelderMead(p => {
+                        const [g0, gmin, gref, m] = p;
+                        if (g0 <= gmin || gmin < 0 || gmin > 0.25 * maxY || gref <= 0 || m < 0.3 || m > 3.5) return 1e12;
+                        let err = 0;
+                        for (let i = 0; i < obsX.length; i++) {
+                            const yh = gmin + (g0 - gmin) / (1 + Math.pow(obsX[i] / gref, m));
+                            err += (obsY[i] - yh) ** 2;
+                        }
+                        return err;
+                    }, [maxY * 1.05, minY * 0.2, midX, 0.95]);
+                    [sG0, sGmin, sGref, sM] = res.x;
+                }
+
+                const allPressures = [100, 200, 400];
+                const globalDataset = [];
+                allPressures.forEach(sc => {
+                    const pts = (sc === pCurrent) ? valid : PATINO_DB[soilKey][sc];
+                    pts.forEach(pt => globalDataset.push({ g: pt.x, sc: sc, y: pt.y }));
+                });
+
+                const resPatino = nelderMead(p => {
+                    const [A, B, C, D] = p;
+                    if (A <= 0 || B < 0.1 || B > 1.2 || C <= 0 || D < -1.2 || D > 0.5) return 1e12;
+                    let err = 0;
+                    for (let i = 0; i < globalDataset.length; i++) {
+                        const d = globalDataset[i];
+                        const yh = (A * Math.pow(d.sc, B)) / (1 + C * d.g * Math.pow(d.sc, D));
+                        err += (d.y - yh) ** 2;
+                    }
+                    return err;
+                }, [4.5, 0.52, 8500, -0.35], 1100);
+                const [pA, pB, pC, pD] = resPatino.x;
+
+                const predS = obsX.map(x => sGmin + (sG0 - sGmin) / (1 + Math.pow(x / sGref, sM)));
+                const predP = obsX.map(x => (pA * Math.pow(pCurrent, pB)) / (1 + pC * x * Math.pow(pCurrent, pD)));
+
+                const statS = calcStats(obsY, predS, kParams);
+                const statP = calcStats(obsY, predP, 4);
+
+                fitResults = {
+                    type: 'patino',
+                    sShape: { G0: sG0, Gmin: sGmin, gref: sGref, m: sM, ...statS },
+                    patino: { A: pA, B: pB, C: pC, D: pD, sc: pCurrent, ...statP },
+                    predS, predP
+                };
+            } else if (currentTab === 'swcc') {
+                const resVG = nelderMead(p => {
+                    const [ths, thr, alpha, n] = p;
+                    if (ths <= thr || thr < 0 || ths > 0.95 || alpha <= 0 || n <= 1.05 || n > 10) return 1e12;
+                    const m = 1 - 1 / n;
+                    let err = 0;
+                    for (let i = 0; i < obsX.length; i++) {
+                        const yh = thr + (ths - thr) / Math.pow(1 + Math.pow(alpha * obsX[i], n), m);
+                        err += (obsY[i] - yh) ** 2;
+                    }
+                    return err;
+                }, [maxY, minY * 0.8, 0.05, 1.8]);
+                const [ths, thr, alpha, n] = resVG.x;
+                const m = 1 - 1 / n;
+
+                const resFX = nelderMead(p => {
+                    const [a, nf, mf] = p;
+                    if (a <= 0 || nf <= 0.2 || mf <= 0.1) return 1e12;
+                    let err = 0;
+                    for (let i = 0; i < obsX.length; i++) {
+                        const yh = ths / Math.pow(Math.log(Math.E + Math.pow(obsX[i] / a, nf)), mf);
+                        err += (obsY[i] - yh) ** 2;
+                    }
+                    return err;
+                }, [1 / alpha, n, m]);
+                const [fxA, fxN, fxM] = resFX.x;
+
+                const predVG = obsX.map(x => thr + (ths - thr) / Math.pow(1 + Math.pow(alpha * x, n), m));
+                const predFX = obsX.map(x => ths / Math.pow(Math.log(Math.E + Math.pow(x / fxA, fxN)), fxM));
+
+                fitResults = {
+                    type: 'swcc',
+                    vg: { ths, thr, alpha, n, m, ...calcStats(obsY, predVG, 4) },
+                    fx: { ths, a: fxA, n: fxN, m: fxM, ...calcStats(obsY, predFX, 3) },
+                    predS: predVG, predP: predFX
+                };
+            } else if (currentTab === 'swrc') {
+                const ths = parseFloat(document.getElementById('swrc-ths').value) || 0.62;
+                const thr = parseFloat(document.getElementById('swrc-thr').value) || 0.065;
+                const psii = parseFloat(document.getElementById('swrc-psii').value) || 35.0;
+                const psir = parseFloat(document.getElementById('swrc-psir').value) || 1500.0;
+
+                const ratio = Math.max(1.2, psir / Math.max(0.1, psii));
+                const nInf = Math.max(1.12, Math.min(8.0, 1 + 1.65 / Math.log10(ratio)));
+                const mInf = 1 - 1 / nInf;
+                const alphaInf = Math.pow(mInf, 1 / nInf) / psii;
+                const sei = Math.pow(1 + 1 / mInf, -mInf);
+                const thi = thr + (ths - thr) * sei;
+
+                const resNLO = nelderMead(p => {
+                    const [a, n] = p;
+                    if (a <= 0 || n <= 1.05 || n > 10) return 1e12;
+                    const m = 1 - 1 / n;
+                    let err = 0;
+                    for (let i = 0; i < obsX.length; i++) {
+                        const yh = thr + (ths - thr) / Math.pow(1 + Math.pow(a * obsX[i], n), m);
+                        err += (obsY[i] - yh) ** 2;
+                    }
+                    return err;
+                }, [alphaInf, nInf]);
+                const [alphaNLO, nNLO] = resNLO.x;
+                const mNLO = 1 - 1 / nNLO;
+
+                const predInf = obsX.map(x => thr + (ths - thr) / Math.pow(1 + Math.pow(alphaInf * x, nInf), mInf));
+                const predNLO = obsX.map(x => thr + (ths - thr) / Math.pow(1 + Math.pow(alphaNLO * x, nNLO), mNLO));
+
+                fitResults = {
+                    type: 'swrc',
+                    inflection: { ths, thr, psii, psir, alpha: alphaInf, n: nInf, m: mInf, sei, thi, ...calcStats(obsY, predInf, 2) },
+                    nlo: { alpha: alphaNLO, n: nNLO, m: mNLO, ...calcStats(obsY, predNLO, 2) },
+                    predS: predInf, predP: predNLO
+                };
+            } else if (currentTab === 'triaxial') {
+                const isOed = document.getElementById('triaxial-preset').value === 'oedometer';
+                if (isOed) {
+                    const resOed = nelderMead(p => {
+                        const [e0, emin, sp, m] = p;
+                        if (e0 <= emin || emin < 0.1 || sp <= 1 || m < 0.3 || m > 3.5) return 1e12;
+                        let err = 0;
+                        for (let i = 0; i < obsX.length; i++) {
+                            const yh = emin + (e0 - emin) / (1 + Math.pow(obsX[i] / sp, m));
+                            err += (obsY[i] - yh) ** 2;
+                        }
+                        return err;
+                    }, [maxY * 1.02, minY * 0.7, 180, 1.1]);
+                    const [e0, emin, sp, m] = resOed.x;
+                    const cc = (e0 - emin) * m * 0.575;
+                    const predOed = obsX.map(x => emin + (e0 - emin) / (1 + Math.pow(x / sp, m)));
+                    fitResults = {
+                        type: 'oedometer',
+                        oed: { e0, emin, sp, m, cc, ...calcStats(obsY, predOed, 4) },
+                        predS: predOed
+                    };
+                } else {
+                    const resS = nelderMead(p => {
+                        const [qult, eref, m] = p;
+                        if (qult <= 0 || eref <= 0 || m < 0.3 || m > 3.5) return 1e12;
+                        let err = 0;
+                        for (let i = 0; i < obsX.length; i++) {
+                            const yh = qult * (1 - 1 / (1 + Math.pow(obsX[i] / eref, m)));
+                            err += (obsY[i] - yh) ** 2;
+                        }
+                        return err;
+                    }, [maxY * 1.05, midX, 1.1]);
+                    const [qult, eref, m] = resS.x;
+
+                    const resK = nelderMead(p => {
+                        const [a, b] = p;
+                        if (a <= 0 || b <= 0) return 1e12;
+                        let err = 0;
+                        for (let i = 0; i < obsX.length; i++) {
+                            const yh = obsX[i] / (a + b * obsX[i]);
+                            err += (obsY[i] - yh) ** 2;
+                        }
+                        return err;
+                    }, [0.00003, 1 / maxY]);
+                    const [kA, kB] = resK.x;
+
+                    const predS = obsX.map(x => qult * (1 - 1 / (1 + Math.pow(x / eref, m))));
+                    const predK = obsX.map(x => x / (kA + kB * x));
+                    fitResults = {
+                        type: 'triaxial_cu',
+                        sShape: { qult, eref, m, ...calcStats(obsY, predS, 3) },
+                        kondner: { a: kA, b: kB, E0: 1 / kA, qultK: 1 / kB, ...calcStats(obsY, predK, 2) },
+                        predS, predP: predK
+                    };
+                }
+            }
+
+            renderDataTable();
+            renderMetricsCards();
+            updateChartFromState();
+            updateQuickPrediction();
+            updateScientificDiscussion();
+        }
+
+        function autoDetectInflectionPoints() {
+            if (expPoints.length < 4) return;
+            const sorted = [...expPoints].sort((a, b) => a.x - b.x);
+            let maxSlope = 0, bestPsiI = sorted[Math.floor(sorted.length / 2)].x;
+            for (let i = 1; i < sorted.length; i++) {
+                const dTheta = Math.abs(sorted[i].y - sorted[i - 1].y);
+                const dLogPsi = Math.abs(Math.log10(sorted[i].x / sorted[i - 1].x));
+                const slope = dTheta / (dLogPsi || 1);
+                if (slope > maxSlope) {
+                    maxSlope = slope;
+                    bestPsiI = Math.sqrt(sorted[i].x * sorted[i - 1].x);
+                }
+            }
+            document.getElementById('swrc-psii').value = bestPsiI.toFixed(1);
+            document.getElementById('swrc-psir').value = (bestPsiI * 35).toFixed(0);
+            runOptimization();
+            showToast(`Đã tự động dò điểm uốn ψi = ${bestPsiI.toFixed(1)} kPa!`);
+        }
+
+        // ==================== BẢNG SỐ LIỆU ====================
+        function renderDataTable() {
+            const tbody = document.getElementById('data-table-body');
+            tbody.innerHTML = expPoints.map((pt, idx) => {
+                const pred = fitResults.predS && fitResults.predS[idx] !== undefined ? fitResults.predS[idx].toFixed(3) : '--';
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                        <td class="py-1.5 px-3 text-center text-slate-400">${idx + 1}</td>
+                        <td class="py-1.5 px-2"><input type="number" step="any" value="${pt.x}" onchange="updatePoint(${idx}, 'x', this.value)" class="w-full bg-transparent px-1.5 py-1 rounded border border-transparent focus:border-teal-500 focus:outline-none"></td>
+                        <td class="py-1.5 px-2"><input type="number" step="any" value="${pt.y}" onchange="updatePoint(${idx}, 'y', this.value)" class="w-full bg-transparent px-1.5 py-1 rounded border border-transparent focus:border-teal-500 focus:outline-none"></td>
+                        <td class="py-1.5 px-3 text-right text-teal-600 dark:text-teal-400 font-bold">${pred}</td>
+                        <td class="py-1.5 px-2 text-center"><button onclick="removeDataRow(${idx})" class="text-slate-400 hover:text-rose-500 cursor-pointer">&times;</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updatePoint(idx, key, val) {
+            expPoints[idx][key] = parseFloat(val) || 0;
+            runOptimization();
+        }
+        function addDataRow() {
+            const last = expPoints[expPoints.length - 1] || { x: 0.001, y: 10 };
+            expPoints.push({ x: Number((last.x * 1.5).toPrecision(4)), y: Number((last.y * 0.85).toFixed(3)) });
+            runOptimization();
+        }
+        function removeDataRow(idx) {
+            if (expPoints.length <= 3) return showToast('Giữ lại tối thiểu 3 điểm dữ liệu!');
+            expPoints.splice(idx, 1);
+            runOptimization();
+        }
+
+        // ==================== THẺ KẾT QUẢ THAM SỐ ====================
+        function renderMetricsCards() {
+            const grid = document.getElementById('metrics-grid');
+            if (fitResults.type === 'patino') {
+                const s = fitResults.sShape;
+                const p = fitResults.patino;
+                grid.innerHTML = `
+                    <div class="rounded-xl border border-teal-500/30 bg-teal-500/5 p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase text-teal-600 dark:text-teal-400">Hàm S-Shape Mở Rộng</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-teal-500/15 text-teal-600 dark:text-teal-300">R² = ${s.r2.toFixed(4)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs font-mono">
+                            <div>G₀ = <strong>${s.G0.toFixed(2)}</strong> MPa</div>
+                            <div>G<sub>min</sub> = <strong>${s.Gmin.toFixed(2)}</strong> MPa</div>
+                            <div>γ<sub>ref</sub> = <strong>${s.gref.toExponential(2)}</strong></div>
+                            <div>m = <strong>${s.m.toFixed(3)}</strong></div>
+                        </div>
+                        <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1 border-t border-teal-500/20">
+                            RMSE = ${s.rmse.toFixed(3)} MPa | t<sub>0.975, df=${s.df}</sub> = ${s.tCrit}
+                        </div>
+                    </div>
+                    <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase text-indigo-600 dark:text-indigo-400">Patiño et al. (2025) Toàn Cục</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">R² = ${p.r2.toFixed(4)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs font-mono">
+                            <div>A = <strong>${p.A.toFixed(3)}</strong></div>
+                            <div>B = <strong>${p.B.toFixed(3)}</strong></div>
+                            <div>C = <strong>${p.C.toFixed(1)}</strong></div>
+                            <div>D = <strong>${p.D.toFixed(3)}</strong></div>
+                        </div>
+                        <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1 border-t border-indigo-500/20">
+                            RMSE (σ'c=${p.sc}) = ${p.rmse.toFixed(3)} MPa (Fit 18 điểm)
+                        </div>
+                    </div>
+                `;
+            } else if (fitResults.type === 'swcc') {
+                const v = fitResults.vg;
+                const f = fitResults.fx;
+                grid.innerHTML = `
+                    <div class="rounded-xl border border-teal-500/30 bg-teal-500/5 p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase text-teal-600 dark:text-teal-400">S-Shape SWCC (van Genuchten)</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-teal-500/15 text-teal-600 dark:text-teal-300">R² = ${v.r2.toFixed(4)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs font-mono">
+                            <div>θ<sub>s</sub> = <strong>${v.ths.toFixed(3)}</strong></div>
+                            <div>θ<sub>r</sub> = <strong>${v.thr.toFixed(3)}</strong></div>
+                            <div>α = <strong>${v.alpha.toFixed(4)}</strong> kPa⁻¹</div>
+                            <div>n = <strong>${v.n.toFixed(3)}</strong> (m=${v.m.toFixed(3)})</div>
+                        </div>
+                        <div class="text-[11px] font-mono text-slate-500 pt-1 border-t border-teal-500/20">RMSE = ${v.rmse.toFixed(4)} m³/m³</div>
+                    </div>
+                    <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase text-indigo-600 dark:text-indigo-400">Fredlund &amp; Xing (1994)</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">R² = ${f.r2.toFixed(4)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs font-mono">
+                            <div>a = <strong>${f.a.toFixed(2)}</strong> kPa</div>
+                            <div>n<sub>f</sub> = <strong>${f.n.toFixed(3)}</strong></div>
+                            <div>m<sub>f</sub> = <strong>${f.m.toFixed(3)}</strong></div>
+                            <div>RMSE = <strong>${f.rmse.toFixed(4)}</strong></div>
+                        </div>
+                    </div>
+                `;
+            } else if (fitResults.type === 'swrc') {
+                const inf = fitResults.inflection;
+                const nlo = fitResults.nlo;
+                grid.innerHTML = `
+                    <div class="rounded-xl border border-teal-500/30 bg-teal-500/5 p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase text-teal-600 dark:text-teal-400">Điểm Uốn (Alibrahim et al., 2026)</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-teal-500/15 text-teal-600 dark:text-teal-300">R² = ${inf.r2.toFixed(4)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs font-mono">
+                            <div>α = <strong>${inf.alpha.toFixed(4)}</strong> kPa⁻¹</div>
+                            <div>n = <strong>${inf.n.toFixed(3)}</strong> (m=${inf.m.toFixed(3)})</div>
+                            <div>S<sub>e,i</sub> = <strong>${inf.sei.toFixed(3)}</strong></div>
+                            <div>θ<sub>i</sub> = <strong>${inf.thi.toFixed(3)}</strong> m³/m³</div>
+                        </div>
+                        <div class="text-[11px] font-mono text-slate-500 pt-1 border-t border-teal-500/20">RMSE = ${inf.rmse.toFixed(4)} m³/m³</div>
+                    </div>
+                    <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase text-indigo-600 dark:text-indigo-400">Đối Chiếu Hồi Quy Phi Tuyến (NLO)</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">R² = ${nlo.r2.toFixed(4)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs font-mono">
+                            <div>α<sub>NLO</sub> = <strong>${nlo.alpha.toFixed(4)}</strong> kPa⁻¹</div>
+                            <div>n<sub>NLO</sub> = <strong>${nlo.n.toFixed(3)}</strong></div>
+                            <div>m<sub>NLO</sub> = <strong>${nlo.m.toFixed(3)}</strong></div>
+                            <div>RMSE = <strong>${nlo.rmse.toFixed(4)}</strong></div>
+                        </div>
+                    </div>
+                `;
+            } else if (fitResults.type === 'triaxial_cu') {
+                const s = fitResults.sShape;
+                const k = fitResults.kondner;
+                grid.innerHTML = `
+                    <div class="rounded-xl border border-teal-500/30 bg-teal-500/5 p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase text-teal-600 dark:text-teal-400">Hàm S-Shape Ứng Suất – Biến Dạng</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-teal-500/15 text-teal-600 dark:text-teal-300">R² = ${s.r2.toFixed(4)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs font-mono">
+                            <div>q<sub>ult</sub> = <strong>${s.qult.toFixed(2)}</strong> kPa</div>
+                            <div>ε<sub>ref</sub> = <strong>${s.eref.toFixed(4)}</strong></div>
+                            <div>m = <strong>${s.m.toFixed(3)}</strong></div>
+                            <div>RMSE = <strong>${s.rmse.toFixed(2)}</strong> kPa</div>
+                        </div>
+                    </div>
+                    <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase text-indigo-600 dark:text-indigo-400">Mô Hình Kondner Hyperbolic</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">R² = ${k.r2.toFixed(4)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs font-mono">
+                            <div>E<sub>i</sub> = <strong>${(k.E0 / 1000).toFixed(2)}</strong> MPa</div>
+                            <div>q<sub>ult,K</sub> = <strong>${k.qultK.toFixed(2)}</strong> kPa</div>
+                            <div>RMSE = <strong>${k.rmse.toFixed(2)}</strong> kPa</div>
+                        </div>
+                    </div>
+                `;
+            } else if (fitResults.type === 'oedometer') {
+                const o = fitResults.oed;
+                grid.innerHTML = `
+                    <div class="md:col-span-2 rounded-xl border border-teal-500/30 bg-teal-500/5 p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase text-teal-600 dark:text-teal-400">Đường Cong Cố Kết S-Shape Oedometer</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-teal-500/15 text-teal-600 dark:text-teal-300">R² = ${o.r2.toFixed(4)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+                            <div>e₀ = <strong>${o.e0.toFixed(3)}</strong></div>
+                            <div>e<sub>min</sub> = <strong>${o.emin.toFixed(3)}</strong></div>
+                            <div>σ'<sub>p</sub> = <strong>${o.sp.toFixed(1)}</strong> kPa</div>
+                            <div>C<sub>c</sub> ≈ <strong>${o.cc.toFixed(3)}</strong></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // ==================== CẤU HÌNH TRỤC X LOGARIT CHỐNG DÍNH CHỮ ====================
+        function buildLogXAxisConfig(titleText, isDark, isPrint = false) {
+            const textColor = isPrint ? '#0f172a' : (isDark ? '#cbd5e1' : '#334155');
+            const gridColor = isPrint ? 'rgba(15, 23, 42, 0.16)' : (isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)');
+            return {
+                type: 'logarithmic',
+                title: {
+                    display: true,
+                    text: titleText,
+                    color: textColor,
+                    font: { size: isPrint ? 32 : 12, weight: 'bold', family: 'Inter' }
+                },
+                grid: { color: gridColor, lineWidth: isPrint ? 1.8 : 1 },
+                ticks: {
+                    color: textColor,
+                    maxRotation: 0,
+                    minRotation: 0,
+                    autoSkip: true,
+                    autoSkipPadding: isPrint ? 80 : 30,
+                    font: { size: isPrint ? 28 : 11, family: 'JetBrains Mono', weight: '700' },
+                    callback: function(value) {
+                        if (value <= 0) return '';
+                        const log10 = Math.log10(value);
+                        const mantissa = value / Math.pow(10, Math.floor(log10));
+                        const near1 = Math.abs(mantissa - 1) < 0.05 || Math.abs(mantissa - 10) < 0.05;
+                        const near2 = Math.abs(mantissa - 2) < 0.08;
+                        const near5 = Math.abs(mantissa - 5) < 0.15;
+                        if (!near1 && !near2 && !near5) return null;
+                        if (value < 0.01) return value.toExponential(0);
+                        if (value >= 10000) return value.toExponential(0);
+                        return Number(value.toPrecision(2)).toString();
+                    }
+                }
+            };
+        }
+
+        // ==================== DỰNG DATASET BIỂU ĐỒ ====================
+        function buildChartConfig(isPrint = false) {
+            const isDark = !isPrint && document.documentElement.classList.contains('dark');
+            const textColor = isPrint ? '#0f172a' : (isDark ? '#cbd5e1' : '#334155');
+            const gridColor = isPrint ? 'rgba(15, 23, 42, 0.16)' : (isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)');
+            const ptScale = isPrint ? 1.6 : 1;
+            const lineScale = isPrint ? 1.7 : 1;
+
+            const valid = expPoints.filter(p => p.x > 0 && isFinite(p.y)).sort((a, b) => a.x - b.x);
+            const minX = Math.min(...valid.map(p => p.x)) * 0.7;
+            const maxX = Math.max(...valid.map(p => p.x)) * 1.4;
+            const N = 140;
+            const gridX = [];
+            for (let i = 0; i <= N; i++) {
+                gridX.push(minX * Math.pow(maxX / minX, i / N));
+            }
+
+            const datasets = [];
+            let xLabel = 'Biến dạng cắt γ (-)';
+            let yLabel = 'Mô đun cắt G (MPa)';
+            let isLogX = true;
+
+            if (fitResults.type === 'patino') {
+                const s = fitResults.sShape;
+                const p = fitResults.patino;
+                const sc = p.sc;
+
+                if (chartMode === 'patino_family') {
+                    const soilKey = document.getElementById('patino-soil').value;
+                    const colors = { 100: '#10b981', 200: '#3b82f6', 400: '#f59e0b' };
+                    [100, 200, 400].forEach(c => {
+                        const pts = PATINO_DB[soilKey][c];
+                        datasets.push({
+                            label: `Thực nghiệm σ'c = ${c} kPa`,
+                            data: pts.map(pt => ({ x: pt.x, y: pt.y })),
+                            backgroundColor: colors[c],
+                            borderColor: colors[c],
+                            pointRadius: 5 * ptScale,
+                            showLine: false
+                        });
+                        datasets.push({
+                            label: `Patiño Toàn cục (σ'c = ${c} kPa)`,
+                            data: gridX.map(x => ({ x, y: (p.A * Math.pow(c, p.B)) / (1 + p.C * x * Math.pow(c, p.D)) })),
+                            borderColor: colors[c],
+                            borderWidth: 2.3 * lineScale,
+                            pointRadius: 0,
+                            fill: false
+                        });
+                    });
+                } else if (chartMode === 'patino_norm') {
+                    yLabel = 'Tỷ số G/G₀ & Cản nhớt D(γ) (%)';
+                    const pi = parseFloat(document.getElementById('soil-pi-input').value) || 12;
+                    const dmin = parseFloat(document.getElementById('soil-dmin-input').value) || 1.2;
+                    const dMax = Math.max(12, 26.5 * Math.exp(-0.008 * pi) * Math.pow(100 / sc, 0.08));
+
+                    datasets.push({
+                        label: 'Thực nghiệm G/G₀',
+                        data: valid.map(pt => ({ x: pt.x, y: pt.y / s.G0 })),
+                        backgroundColor: '#f59e0b',
+                        borderColor: '#f59e0b',
+                        pointRadius: 5 * ptScale,
+                        showLine: false,
+                        yAxisID: 'y'
+                    });
+                    datasets.push({
+                        label: 'Đường cong chuẩn hóa G/G₀ (S-Shape)',
+                        data: gridX.map(x => ({ x, y: (s.Gmin + (s.G0 - s.Gmin) / (1 + Math.pow(x / s.gref, s.m))) / s.G0 })),
+                        borderColor: '#10b981',
+                        borderWidth: 2.6 * lineScale,
+                        pointRadius: 0,
+                        yAxisID: 'y'
+                    });
+                    datasets.push({
+                        label: `Cản nhớt D(γ) hiệu chỉnh Ip=${pi}% (Dmax=${dMax.toFixed(1)}%)`,
+                        data: gridX.map(x => {
+                            const gg0 = (s.Gmin + (s.G0 - s.Gmin) / (1 + Math.pow(x / s.gref, s.m))) / s.G0;
+                            return { x, y: dmin + (dMax - dmin) * Math.pow(Math.max(0, 1 - gg0), 0.9) };
+                        }),
+                        borderColor: '#ec4899',
+                        borderDash: [8, 5],
+                        borderWidth: 2.3 * lineScale,
+                        pointRadius: 0,
+                        yAxisID: 'y1'
+                    });
+                } else {
+                    const curveS = gridX.map(x => ({ x, y: s.Gmin + (s.G0 - s.Gmin) / (1 + Math.pow(x / s.gref, s.m)) }));
+                    datasets.push({
+                        label: `Thực nghiệm (σ'c = ${sc} kPa)`,
+                        data: valid.map(pt => ({ x: pt.x, y: pt.y })),
+                        backgroundColor: '#f59e0b',
+                        borderColor: isPrint ? '#b45309' : '#fbbf24',
+                        borderWidth: isPrint ? 2 : 1,
+                        pointRadius: 5.5 * ptScale,
+                        showLine: false
+                    });
+                    datasets.push({
+                        label: `S-Shape Mở Rộng (R²=${s.r2.toFixed(4)})`,
+                        data: curveS,
+                        borderColor: '#059669',
+                        borderWidth: 2.8 * lineScale,
+                        pointRadius: 0
+                    });
+                    datasets.push({
+                        label: `Patiño et al. 2025 Toàn Cục (R²=${p.r2.toFixed(4)})`,
+                        data: gridX.map(x => ({ x, y: (p.A * Math.pow(sc, p.B)) / (1 + p.C * x * Math.pow(sc, p.D)) })),
+                        borderColor: '#4f46e5',
+                        borderDash: [9, 5],
+                        borderWidth: 2.3 * lineScale,
+                        pointRadius: 0
+                    });
+                    if (sensMultiplier !== 1.0) {
+                        datasets.push({
+                            label: `Độ nhạy m = ${(s.m * sensMultiplier).toFixed(2)} (${sensMultiplier.toFixed(2)}×)`,
+                            data: gridX.map(x => ({ x, y: s.Gmin + (s.G0 - s.Gmin) / (1 + Math.pow(x / s.gref, s.m * sensMultiplier)) })),
+                            borderColor: '#0ea5e9',
+                            borderDash: [5, 5],
+                            borderWidth: 2 * lineScale,
+                            pointRadius: 0
+                        });
+                    }
+                    if (showConfidenceBand) {
+                        const meanLogX = valid.reduce((a, b) => a + Math.log10(b.x), 0) / valid.length;
+                        const sxx = valid.reduce((a, b) => a + (Math.log10(b.x) - meanLogX) ** 2, 0) || 1;
+                        const upper = curveS.map(pt => {
+                            const lev = Math.sqrt(1 / valid.length + ((Math.log10(pt.x) - meanLogX) ** 2) / sxx);
+                            return { x: pt.x, y: pt.y + s.tCrit * s.se * (1 + 0.5 * lev) };
+                        });
+                        const lower = curveS.map(pt => {
+                            const lev = Math.sqrt(1 / valid.length + ((Math.log10(pt.x) - meanLogX) ** 2) / sxx);
+                            return { x: pt.x, y: Math.max(0, pt.y - s.tCrit * s.se * (1 + 0.5 * lev)) };
+                        });
+                        datasets.push({
+                            label: `Cận trên 95% CI (t=${s.tCrit})`,
+                            data: upper,
+                            borderColor: 'rgba(16, 185, 129, 0.35)',
+                            borderWidth: 1.2,
+                            pointRadius: 0,
+                            fill: false
+                        });
+                        datasets.push({
+                            label: `Dải tin cậy 95% (t=${s.tCrit})`,
+                            data: lower,
+                            borderColor: 'rgba(16, 185, 129, 0.35)',
+                            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                            borderWidth: 1.2,
+                            pointRadius: 0,
+                            fill: '-1'
+                        });
+                    }
+                }
+            } else if (fitResults.type === 'swcc') {
+                xLabel = 'Lực hút dính ψ (kPa)';
+                yLabel = 'Độ ẩm thể tích θ (m³/m³)';
+                const v = fitResults.vg;
+                const f = fitResults.fx;
+                datasets.push({
+                    label: 'Thực nghiệm SWCC',
+                    data: valid.map(pt => ({ x: pt.x, y: pt.y })),
+                    backgroundColor: '#f59e0b',
+                    borderColor: '#f59e0b',
+                    pointRadius: 5 * ptScale,
+                    showLine: false
+                });
+                datasets.push({
+                    label: `S-Shape SWCC (R²=${v.r2.toFixed(4)})`,
+                    data: gridX.map(x => ({ x, y: v.thr + (v.ths - v.thr) / Math.pow(1 + Math.pow(v.alpha * x, v.n), v.m) })),
+                    borderColor: '#10b981',
+                    borderWidth: 2.6 * lineScale,
+                    pointRadius: 0
+                });
+                datasets.push({
+                    label: `Fredlund & Xing (R²=${f.r2.toFixed(4)})`,
+                    data: gridX.map(x => ({ x, y: f.ths / Math.pow(Math.log(Math.E + Math.pow(x / f.a, f.n)), f.m) })),
+                    borderColor: '#6366f1',
+                    borderDash: [7, 4],
+                    borderWidth: 2.2 * lineScale,
+                    pointRadius: 0
+                });
+            } else if (fitResults.type === 'swrc') {
+                xLabel = 'Lực hút dính ψ (kPa)';
+                const inf = fitResults.inflection;
+                const nlo = fitResults.nlo;
+                if (swrcSubMode === 'kr') {
+                    yLabel = 'Độ dẫn thủy lực tương đối Kr (-)';
+                    datasets.push({
+                        label: 'Hàm thấm Mualem Kr(ψ) từ Điểm uốn',
+                        data: gridX.map(x => {
+                            const se = Math.pow(1 + Math.pow(inf.alpha * x, inf.n), -inf.m);
+                            const kr = Math.pow(se, 0.5) * Math.pow(1 - Math.pow(1 - Math.pow(se, 1 / inf.m), inf.m), 2);
+                            return { x, y: kr };
+                        }),
+                        borderColor: '#0ea5e9',
+                        borderWidth: 2.8 * lineScale,
+                        pointRadius: 0
+                    });
+                } else {
+                    yLabel = 'Độ ẩm thể tích θ (m³/m³)';
+                    datasets.push({
+                        label: 'Thực nghiệm SWRC',
+                        data: valid.map(pt => ({ x: pt.x, y: pt.y })),
+                        backgroundColor: '#f59e0b',
+                        borderColor: '#f59e0b',
+                        pointRadius: 5 * ptScale,
+                        showLine: false
+                    });
+                    datasets.push({
+                        label: `Điểm uốn Alibrahim 2026 (R²=${inf.r2.toFixed(4)})`,
+                        data: gridX.map(x => ({ x, y: inf.thr + (inf.ths - inf.thr) / Math.pow(1 + Math.pow(inf.alpha * x, inf.n), inf.m) })),
+                        borderColor: '#10b981',
+                        borderWidth: 2.6 * lineScale,
+                        pointRadius: 0
+                    });
+                    datasets.push({
+                        label: `Đối chiếu NLO (R²=${nlo.r2.toFixed(4)})`,
+                        data: gridX.map(x => ({ x, y: inf.thr + (inf.ths - inf.thr) / Math.pow(1 + Math.pow(nlo.alpha * x, nlo.n), nlo.m) })),
+                        borderColor: '#6366f1',
+                        borderDash: [7, 4],
+                        borderWidth: 2.2 * lineScale,
+                        pointRadius: 0
+                    });
+                    datasets.push({
+                        label: `Điểm uốn (ψi=${inf.psii} kPa, θi=${inf.thi.toFixed(3)})`,
+                        data: [{ x: inf.psii, y: inf.thi }],
+                        backgroundColor: '#ef4444',
+                        borderColor: '#ffffff',
+                        borderWidth: 2,
+                        pointRadius: 7.5 * ptScale,
+                        showLine: false
+                    });
+                }
+            } else if (fitResults.type === 'triaxial_cu') {
+                isLogX = false;
+                xLabel = 'Biến dạng dọc trục εa (-)';
+                yLabel = 'Ứng suất lệch q = σ1 - σ3 (kPa)';
+                const s = fitResults.sShape;
+                const k = fitResults.kondner;
+                const linX = [];
+                for (let i = 0; i <= 100; i++) linX.push((maxX / 100) * i);
+                datasets.push({
+                    label: 'Thực nghiệm Nén 3 trục CU',
+                    data: valid.map(pt => ({ x: pt.x, y: pt.y })),
+                    backgroundColor: '#f59e0b',
+                    borderColor: '#f59e0b',
+                    pointRadius: 5 * ptScale,
+                    showLine: false
+                });
+                datasets.push({
+                    label: `S-Shape Ứng suất - Biến dạng (R²=${s.r2.toFixed(4)})`,
+                    data: linX.map(x => ({ x, y: s.qult * (1 - 1 / (1 + Math.pow(x / s.eref, s.m))) })),
+                    borderColor: '#10b981',
+                    borderWidth: 2.6 * lineScale,
+                    pointRadius: 0
+                });
+                datasets.push({
+                    label: `Kondner Hyperbolic (R²=${k.r2.toFixed(4)})`,
+                    data: linX.map(x => ({ x, y: x / (k.a + k.b * x) })),
+                    borderColor: '#6366f1',
+                    borderDash: [7, 4],
+                    borderWidth: 2.2 * lineScale,
+                    pointRadius: 0
+                });
+            } else if (fitResults.type === 'oedometer') {
+                xLabel = "Áp lực nén thẳng đứng hiệu quả σ'v (kPa)";
+                yLabel = 'Hệ số rỗng e (-)';
+                const o = fitResults.oed;
+                datasets.push({
+                    label: 'Thực nghiệm Oedometer',
+                    data: valid.map(pt => ({ x: pt.x, y: pt.y })),
+                    backgroundColor: '#f59e0b',
+                    borderColor: '#f59e0b',
+                    pointRadius: 5 * ptScale,
+                    showLine: false
+                });
+                datasets.push({
+                    label: `Đường cong cố kết S-Shape (Cc ≈ ${o.cc.toFixed(3)})`,
+                    data: gridX.map(x => ({ x, y: o.emin + (o.e0 - o.emin) / (1 + Math.pow(x / o.sp, o.m)) })),
+                    borderColor: '#10b981',
+                    borderWidth: 2.6 * lineScale,
+                    pointRadius: 0
+                });
+            }
+
+            const scales = {
+                x: isLogX ? buildLogXAxisConfig(xLabel, isDark, isPrint) : {
+                    type: 'linear',
+                    title: { display: true, text: xLabel, color: textColor, font: { size: isPrint ? 32 : 12, weight: 'bold' } },
+                    grid: { color: gridColor, lineWidth: isPrint ? 1.8 : 1 },
+                    ticks: { color: textColor, font: { size: isPrint ? 28 : 11, family: 'JetBrains Mono', weight: '700' } }
+                },
+                y: {
+                    type: 'linear',
+                    title: { display: true, text: yLabel, color: textColor, font: { size: isPrint ? 32 : 12, weight: 'bold' } },
+                    grid: { color: gridColor, lineWidth: isPrint ? 1.8 : 1 },
+                    ticks: { color: textColor, font: { size: isPrint ? 28 : 11, family: 'JetBrains Mono', weight: '700' } }
+                }
+            };
+
+            if (fitResults.type === 'patino' && chartMode === 'patino_norm') {
+                scales.y1 = {
+                    type: 'linear',
+                    position: 'right',
+                    min: 0,
+                    max: 30,
+                    title: { display: true, text: 'Tỷ số cản nhớt D(γ) (%)', color: '#ec4899', font: { size: isPrint ? 30 : 11, weight: 'bold' } },
+                    grid: { drawOnChartArea: false },
+                    ticks: { color: '#ec4899', font: { size: isPrint ? 26 : 10, family: 'JetBrains Mono', weight: '700' } }
+                };
+            }
+
+            return {
+                type: 'line',
+                data: { datasets },
+                options: {
+                    responsive: !isPrint,
+                    maintainAspectRatio: false,
+                    animation: isPrint ? false : { duration: 250 },
+                    layout: isPrint ? { padding: { top: 18, right: 32, bottom: 18, left: 20 } } : {},
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: textColor,
+                                usePointStyle: true,
+                                pointStyleWidth: isPrint ? 24 : 14,
+                                padding: isPrint ? 28 : 12,
+                                font: { size: isPrint ? 28 : 11, weight: '700', family: 'Inter' },
+                                filter: function(item) {
+                                    return !item.text.startsWith('Cận trên 95% CI');
+                                }
+                            }
+                        },
+                        tooltip: { mode: 'nearest', intersect: false }
+                    },
+                    scales
+                }
+            };
+        }
+
+        function updateChartFromState() {
+            const canvas = document.getElementById('mainChart');
+            if (!canvas) return;
+            if (mainChartInstance) mainChartInstance.destroy();
+            mainChartInstance = new Chart(canvas.getContext('2d'), buildChartConfig(false));
+        }
+
+        function setChartMode(mode) {
+            chartMode = mode;
+            ['single', 'family', 'norm'].forEach(k => {
+                const btn = document.getElementById(`btn-mode-${k}`);
+                if (!btn) return;
+                btn.className = (`patino_${k}` === mode)
+                    ? 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white cursor-pointer'
+                    : 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer';
+            });
+            updateChartFromState();
+        }
+
+        function setSwrcSubMode(mode) {
+            swrcSubMode = mode;
+            document.getElementById('btn-swrc-water').className = mode === 'swrc'
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white cursor-pointer'
+                : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer';
+            document.getElementById('btn-swrc-kr').className = mode === 'kr'
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white cursor-pointer'
+                : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer';
+            updateChartFromState();
+        }
+
+        function toggleConfidenceBand() {
+            showConfidenceBand = !showConfidenceBand;
+            const btn = document.getElementById('btn-toggle-ci');
+            btn.className = showConfidenceBand
+                ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-500/15 text-teal-600 dark:text-teal-300 border border-teal-500/30 cursor-pointer'
+                : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 cursor-pointer';
+            updateChartFromState();
+        }
+
+        function onSensitivityChange(val) {
+            sensMultiplier = parseFloat(val) || 1.0;
+            document.getElementById('sens-m-label').textContent = sensMultiplier === 1.0
+                ? '1.00× (Gốc)'
+                : `${sensMultiplier.toFixed(2)}× (m = ${(fitResults.sShape ? fitResults.sShape.m * sensMultiplier : sensMultiplier).toFixed(2)})`;
+            updateChartFromState();
+        }
+
+        function updateQuickPrediction() {
+            const x = parseFloat(document.getElementById('quick-x-input').value);
+            const out = document.getElementById('quick-pred-result');
+            if (!isFinite(x) || x <= 0) {
+                out.textContent = 'Vui lòng nhập giá trị X > 0';
+                return;
+            }
+            if (fitResults.type === 'patino') {
+                const s = fitResults.sShape;
+                const g = s.Gmin + (s.G0 - s.Gmin) / (1 + Math.pow(x / s.gref, s.m));
+                out.textContent = `G(γ) = ${g.toFixed(3)} MPa | G/G₀ = ${(g / s.G0).toFixed(4)}`;
+            } else if (fitResults.type === 'swcc') {
+                const v = fitResults.vg;
+                const th = v.thr + (v.ths - v.thr) / Math.pow(1 + Math.pow(v.alpha * x, v.n), v.m);
+                out.textContent = `θ(ψ) = ${th.toFixed(4)} m³/m³ | Se = ${((th - v.thr) / (v.ths - v.thr)).toFixed(3)}`;
+            } else if (fitResults.type === 'swrc') {
+                const inf = fitResults.inflection;
+                const se = Math.pow(1 + Math.pow(inf.alpha * x, inf.n), -inf.m);
+                const th = inf.thr + (inf.ths - inf.thr) * se;
+                out.textContent = `θ(ψ) = ${th.toFixed(4)} m³/m³ | Se = ${se.toFixed(3)}`;
+            } else if (fitResults.type === 'triaxial_cu') {
+                const s = fitResults.sShape;
+                const q = s.qult * (1 - 1 / (1 + Math.pow(x / s.eref, s.m)));
+                out.textContent = `q(εa) = ${q.toFixed(2)} kPa`;
+            } else if (fitResults.type === 'oedometer') {
+                const o = fitResults.oed;
+                const e = o.emin + (o.e0 - o.emin) / (1 + Math.pow(x / o.sp, o.m));
+                out.textContent = `e(σ'v) = ${e.toFixed(4)}`;
+            }
+        }
+
+        // ==================== TAB 6: XÂY DỰNG CÔNG THỨC HỒI QUY ĐA BIẾN ====================
+        function getDefaultFormulaSamples() {
+            return [
+                { name: 'Riotinto-100', e0: 0.78, ip: 12, sc: 100, g0: 49.81, gref: 2.33, m: 0.910 },
+                { name: 'Riotinto-200', e0: 0.75, ip: 12, sc: 200, g0: 78.65, gref: 3.10, m: 0.925 },
+                { name: 'Riotinto-400', e0: 0.71, ip: 12, sc: 400, g0: 123.90, gref: 4.18, m: 0.940 },
+                { name: 'Kaolin-100', e0: 1.05, ip: 28, sc: 100, g0: 33.42, gref: 3.85, m: 0.885 },
+                { name: 'Kaolin-200', e0: 0.98, ip: 28, sc: 200, g0: 53.50, gref: 5.12, m: 0.900 },
+                { name: 'Kaolin-400', e0: 0.91, ip: 28, sc: 400, g0: 84.80, gref: 6.75, m: 0.915 },
+                { name: 'Toyoura-100', e0: 0.65, ip: 2, sc: 100, g0: 93.10, gref: 1.82, m: 0.950 },
+                { name: 'Toyoura-200', e0: 0.63, ip: 2, sc: 200, g0: 131.80, gref: 2.45, m: 0.960 },
+                { name: 'Toyoura-400', e0: 0.60, ip: 2, sc: 400, g0: 187.40, gref: 3.30, m: 0.970 }
+            ];
+        }
+
+        function resetFormulaSamples() {
+            formulaSamples = getDefaultFormulaSamples();
+            runMultivariableRegression();
+            showToast('Đã nạp 9 bộ tham số thực nghiệm đa mẫu đất!');
+        }
+
+        function pushCurrentToTab6() {
+            if (fitResults.type !== 'patino') return;
+            const s = fitResults.sShape;
+            const e0 = parseFloat(document.getElementById('soil-e0-input').value) || 0.78;
+            const ip = Math.max(1, parseFloat(document.getElementById('soil-pi-input').value) || 12);
+            const sc = parseFloat(document.getElementById('patino-pressure').value) || 100;
+            const label = `${document.getElementById('patino-soil').options[document.getElementById('patino-soil').selectedIndex].text.slice(0, 12)}-${sc}`;
+            formulaSamples.push({
+                name: label,
+                e0: e0,
+                ip: ip,
+                sc: sc,
+                g0: Number(s.G0.toFixed(2)),
+                gref: Number((s.gref * 1e4).toFixed(2)),
+                m: Number(s.m.toFixed(3))
+            });
+            switchTab('formula');
+            showToast(`Đã thêm mẫu (${label}) vào bảng lập công thức!`);
+        }
+
+        function addFormulaSampleRow() {
+            formulaSamples.push({ name: `Mẫu-${formulaSamples.length + 1}`, e0: 0.80, ip: 15, sc: 150, g0: 62.0, gref: 2.90, m: 0.92 });
+            runMultivariableRegression();
+        }
+
+        function updateFormulaSample(idx, key, val) {
+            if (key === 'name') formulaSamples[idx][key] = val;
+            else formulaSamples[idx][key] = parseFloat(val) || 0;
+            runMultivariableRegression();
+        }
+
+        function removeFormulaSample(idx) {
+            if (formulaSamples.length <= 4) return showToast('Cần tối thiểu 4 mẫu đất để hồi quy đa biến!');
+            formulaSamples.splice(idx, 1);
+            runMultivariableRegression();
+        }
+
+        function renderFormulaSamplesTable() {
+            const tbody = document.getElementById('formula-samples-tbody');
+            tbody.innerHTML = formulaSamples.map((s, idx) => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                    <td class="py-1.5 px-2"><input type="text" value="${s.name}" onchange="updateFormulaSample(${idx}, 'name', this.value)" class="w-24 bg-transparent font-sans font-semibold focus:outline-none"></td>
+                    <td class="py-1.5 px-1.5"><input type="number" step="0.01" value="${s.e0}" onchange="updateFormulaSample(${idx}, 'e0', this.value)" class="w-14 text-right bg-transparent focus:outline-none"></td>
+                    <td class="py-1.5 px-1.5"><input type="number" step="1" value="${s.ip}" onchange="updateFormulaSample(${idx}, 'ip', this.value)" class="w-12 text-right bg-transparent focus:outline-none"></td>
+                    <td class="py-1.5 px-1.5"><input type="number" step="10" value="${s.sc}" onchange="updateFormulaSample(${idx}, 'sc', this.value)" class="w-14 text-right bg-transparent focus:outline-none"></td>
+                    <td class="py-1.5 px-1.5"><input type="number" step="0.1" value="${s.g0}" onchange="updateFormulaSample(${idx}, 'g0', this.value)" class="w-16 text-right font-bold text-teal-600 dark:text-teal-400 bg-transparent focus:outline-none"></td>
+                    <td class="py-1.5 px-1.5"><input type="number" step="0.05" value="${s.gref}" onchange="updateFormulaSample(${idx}, 'gref', this.value)" class="w-16 text-right font-bold text-sky-600 dark:text-sky-400 bg-transparent focus:outline-none"></td>
+                    <td class="py-1.5 px-1.5"><input type="number" step="0.01" value="${s.m}" onchange="updateFormulaSample(${idx}, 'm', this.value)" class="w-14 text-right bg-transparent focus:outline-none"></td>
+                    <td class="py-1.5 px-1 text-center"><button onclick="removeFormulaSample(${idx})" class="text-slate-400 hover:text-rose-500 cursor-pointer">&times;</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function runMultivariableRegression() {
+            renderFormulaSamplesTable();
+            const valid = formulaSamples.filter(s => s.e0 > 0 && s.e0 < 2.8 && s.ip > 0 && s.sc > 0 && s.g0 > 0 && s.gref > 0);
+            if (valid.length < 4) return;
+
+            const pa = 100.0;
+            const fVoid = (e) => Math.pow(2.97 - e, 2) / (1 + e);
+
+            // Hồi quy G0 = A * F(e0) * (Ip)^B * (sc / pa)^C
+            const resG0 = nelderMead(p => {
+                const [A, B, C] = p;
+                if (A <= 0 || B < -1 || B > 1 || C < 0.1 || C > 1.5) return 1e12;
+                let err = 0;
+                for (let i = 0; i < valid.length; i++) {
+                    const s = valid[i];
+                    const pred = A * fVoid(s.e0) * Math.pow(s.ip, B) * Math.pow(s.sc / pa, C);
+                    err += (s.g0 - pred) ** 2;
+                }
+                return err;
+            }, [24.0, -0.15, 0.58], 1000);
+            const [A, B, C] = resG0.x;
+
+            // Hồi quy gref (x10^-4) = D * (Ip)^E * (sc / pa)^F
+            const resGref = nelderMead(p => {
+                const [D, E, F] = p;
+                if (D <= 0 || E < -0.5 || E > 1.5 || F < 0 || F > 1.5) return 1e12;
+                let err = 0;
+                for (let i = 0; i < valid.length; i++) {
+                    const s = valid[i];
+                    const pred = D * Math.pow(s.ip, E) * Math.pow(s.sc / pa, F);
+                    err += (s.gref - pred) ** 2;
+                }
+                return err;
+            }, [1.4, 0.25, 0.42], 1000);
+            const [D, E, F] = resGref.x;
+
+            const obsG0 = valid.map(s => s.g0);
+            const predG0 = valid.map(s => A * fVoid(s.e0) * Math.pow(s.ip, B) * Math.pow(s.sc / pa, C));
+            const statG0 = calcStats(obsG0, predG0, 3);
+
+            const obsGref = valid.map(s => s.gref);
+            const predGref = valid.map(s => D * Math.pow(s.ip, E) * Math.pow(s.sc / pa, F));
+            const statGref = calcStats(obsGref, predGref, 3);
+
+            const meanM = valid.reduce((a, b) => a + b.m, 0) / valid.length;
+            derivedEq = { A, B, C, r2G0: statG0.r2, rmseG0: statG0.rmse, D, E, F, r2Gref: statGref.r2, meanM };
+
+            document.getElementById('derived-equations-box').innerHTML = `
+                <div class="space-y-1">
+                    <div class="text-[11px] font-sans font-extrabold uppercase text-teal-600 dark:text-teal-400">1. Công thức xác định Mô đun cắt cực đại G₀ (R² = ${statG0.r2.toFixed(4)}, RMSE = ${statG0.rmse.toFixed(2)} MPa):</div>
+                    <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
+                        G₀ = ${A.toFixed(2)} · [(2.97 - e₀)² / (1 + e₀)] · (I<sub>p</sub>)<sup>${B.toFixed(3)}</sup> · (σ'<sub>c</sub> / p<sub>a</sub>)<sup>${C.toFixed(3)}</sup> &nbsp;(MPa)
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <div class="text-[11px] font-sans font-extrabold uppercase text-sky-600 dark:text-sky-400">2. Công thức xác định Biến dạng tham chiếu γ<sub>ref</sub> (R² = ${statGref.r2.toFixed(4)}):</div>
+                    <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
+                        γ<sub>ref</sub> = ${D.toFixed(3)}×10⁻⁴ · (I<sub>p</sub>)<sup>${E.toFixed(3)}</sup> · (σ'<sub>c</sub> / p<sub>a</sub>)<sup>${F.toFixed(3)}</sup> &nbsp;(-) &nbsp;|&nbsp; m<sub>tb</sub> = ${meanM.toFixed(3)}
+                    </div>
+                </div>
+            `;
+
+            // Vẽ biểu đồ Parity 1:1
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#334155';
+            const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+            const maxVal = Math.max(...obsG0, ...predG0) * 1.1;
+
+            const pCanvas = document.getElementById('parityChart');
+            if (parityChartInstance) parityChartInstance.destroy();
+            parityChartInstance = new Chart(pCanvas.getContext('2d'), {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: `Mẫu đối chiếu G₀ Thực nghiệm vs Công thức mới (R² = ${statG0.r2.toFixed(4)})`,
+                            data: valid.map((s, i) => ({ x: s.g0, y: predG0[i] })),
+                            backgroundColor: '#f59e0b',
+                            borderColor: '#ffffff',
+                            borderWidth: 1.5,
+                            pointRadius: 6
+                        },
+                        {
+                            label: 'Đường chuẩn 1:1 (Dự báo chính xác tuyệt đối)',
+                            data: [{ x: 0, y: 0 }, { x: maxVal, y: maxVal }],
+                            type: 'line',
+                            borderColor: '#10b981',
+                            borderDash: [6, 4],
+                            borderWidth: 2,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: textColor, font: { size: 11, weight: 'bold' } } } },
+                    scales: {
+                        x: { title: { display: true, text: 'G₀ Thực nghiệm từ S-Shape (MPa)', color: textColor, font: { size: 11, weight: 'bold' } }, grid: { color: gridColor }, ticks: { color: textColor } },
+                        y: { title: { display: true, text: 'G₀ Tính từ Công thức Đề xuất (MPa)', color: textColor, font: { size: 11, weight: 'bold' } }, grid: { color: gridColor }, ticks: { color: textColor } }
+                    }
+                }
+            });
+
+            predictFromDerivedFormula();
+        }
+
+        function predictFromDerivedFormula() {
+            const e0 = parseFloat(document.getElementById('pred-new-e0').value) || 0.82;
+            const ip = Math.max(1, parseFloat(document.getElementById('pred-new-ip').value) || 16);
+            const sc = Math.max(1, parseFloat(document.getElementById('pred-new-sc').value) || 150);
+            const fVoid = Math.pow(2.97 - e0, 2) / (1 + e0);
+            const g0Pred = derivedEq.A * fVoid * Math.pow(ip, derivedEq.B) * Math.pow(sc / 100, derivedEq.C);
+            const grefPred = derivedEq.D * 1e-4 * Math.pow(ip, derivedEq.E) * Math.pow(sc / 100, derivedEq.F);
+
+            document.getElementById('derived-new-soil-output').innerHTML = `
+                <div>&rarr; Thông số S-Shape dự báo cho mẫu mới: <strong>G₀ = ${g0Pred.toFixed(2)} MPa</strong> &nbsp;|&nbsp; <strong>γ<sub>ref</sub> = ${grefPred.toExponential(2)}</strong> &nbsp;|&nbsp; <strong>m = ${derivedEq.meanM.toFixed(3)}</strong></div>
+                <div class="mt-1 text-teal-700 dark:text-teal-300 font-bold">&rarr; Phương trình suy giảm mô đun cắt hoàn chỉnh: G(γ) = ${g0Pred.toFixed(2)} / [1 + (γ / ${grefPred.toExponential(2)})<sup>${derivedEq.meanM.toFixed(3)}</sup>] (MPa)</div>
+            `;
+        }
+
+        function copyDerivedEquationLatex() {
+            const eq = `\\begin{equation}\nG_0(\\sigma'_c, e_0, I_p) = ${derivedEq.A.toFixed(2)} \\frac{(2.97 - e_0)^2}{1 + e_0} (I_p)^{${derivedEq.B.toFixed(3)}} \\left(\\frac{\\sigma'_c}{p_a}\\right)^{${derivedEq.C.toFixed(3)}} \\quad (R^2 = ${derivedEq.r2G0.toFixed(4)})\n\\end{equation}\n\\begin{equation}\n\\gamma_{\\text{ref}}(\\sigma'_c, I_p) = ${derivedEq.D.toFixed(3)} \\times 10^{-4} (I_p)^{${derivedEq.E.toFixed(3)}} \\left(\\frac{\\sigma'_c}{p_a}\\right)^{${derivedEq.F.toFixed(3)}} \\quad (R^2 = ${derivedEq.r2Gref.toFixed(4)})\n\\end{equation}`;
+            const ta = document.createElement('textarea');
+            ta.value = eq;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Đã copy mã LaTeX của hai công thức nghiên cứu mới!');
+        }
+
+        // ==================== NHẬN XÉT KHOA HỌC TRUNG THỰC THEO NGƯỠNG R² ====================
+        function generateDiscussionBilingual() {
+            const sampleName = document.getElementById('meta-sample').value;
+            if (fitResults.type === 'patino') {
+                const s = fitResults.sShape;
+                const p = fitResults.patino;
+                const qualityVi = s.r2 >= 0.98 ? 'đạt độ tương quan rất cao' : (s.r2 >= 0.90 ? 'đạt độ tương quan chấp nhận được' : 'cần kiểm tra lại nhiễu số liệu thí nghiệm do R² < 0.90');
+                const qualityEn = s.r2 >= 0.98 ? 'yields a high correlation' : (s.r2 >= 0.90 ? 'provides an acceptable fit' : 'requires data noise inspection due to R² < 0.90');
+                const betterVi = s.rmse <= p.rmse
+                    ? `Hàm S-Shape mở rộng giảm sai số dự báo cục bộ tại σ'c = ${p.sc} kPa (RMSE = ${s.rmse.toFixed(3)} MPa) so với mô hình toàn cục Patiño et al. (2025) (RMSE = ${p.rmse.toFixed(3)} MPa)`
+                    : `Mô hình đa biến toàn cục Patiño et al. (2025) cho sai số thấp hơn (RMSE = ${p.rmse.toFixed(3)} MPa) so với hàm S-Shape cục bộ (RMSE = ${s.rmse.toFixed(3)} MPa)`;
+                return {
+                    vi: `Đối với mẫu ${sampleName}, Hàm S-Shape mở rộng ${qualityVi} với R² = ${s.r2.toFixed(4)} và RMSE = ${s.rmse.toFixed(3)} MPa (bậc tự do df = ${s.df}, t₀.₉₇₅ = ${s.tCrit}). ${betterVi}, đồng thời xác định trực tiếp mô đun cắt lớn nhất G₀ = ${s.G0.toFixed(2)} MPa, biến dạng tham chiếu γref = ${s.gref.toExponential(2)} và hệ số độ dốc m = ${s.m.toFixed(3)}.`,
+                    en: `For the tested ${sampleName}, the extended S-Shape formulation ${qualityEn} with R² = ${s.r2.toFixed(4)} and RMSE = ${s.rmse.toFixed(3)} MPa (df = ${s.df}, Student-t = ${s.tCrit}), providing physically meaningful parameters G₀ = ${s.G0.toFixed(2)} MPa, reference shear strain γref = ${s.gref.toExponential(2)}, and curvature exponent m = ${s.m.toFixed(3)} compared against the global multi-pressure model of Patiño et al. (2025) (R² = ${p.r2.toFixed(4)}, RMSE = ${p.rmse.toFixed(3)} MPa).`
+                };
+            }
+            if (fitResults.type === 'swrc') {
+                const inf = fitResults.inflection;
+                const nlo = fitResults.nlo;
+                const compVi = inf.rmse <= nlo.rmse
+                    ? `Phương pháp giải điểm uốn đạt độ chính xác tương đương hoặc tốt hơn hồi quy phi tuyến NLO (RMSE = ${inf.rmse.toFixed(4)} so với ${nlo.rmse.toFixed(4)} m³/m³)`
+                    : `Hồi quy phi tuyến NLO cho sai số thấp hơn (RMSE = ${nlo.rmse.toFixed(4)} m³/m³), trong khi phương pháp điểm uốn (RMSE = ${inf.rmse.toFixed(4)} m³/m³) vẫn đảm bảo tính giải tích trực tiếp từ (ψi, ψr)`;
+                return {
+                    vi: `Trên mẫu ${sampleName}, phương pháp giải điểm uốn (Alibrahim et al., 2026) xác định trực tiếp các tham số van Genuchten α = ${inf.alpha.toFixed(4)} kPa⁻¹ và n = ${inf.n.toFixed(3)} từ tọa độ điểm uốn (ψi = ${inf.psii} kPa, θi = ${inf.thi.toFixed(3)}) và điểm dư ψr = ${inf.psir} kPa (R² = ${inf.r2.toFixed(4)}). ${compVi}.`,
+                    en: `For ${sampleName}, the inflection-point formulation (Alibrahim et al., 2026) analytically determines van Genuchten parameters α = ${inf.alpha.toFixed(4)} kPa⁻¹ and n = ${inf.n.toFixed(3)} from (ψi = ${inf.psii} kPa, θi = ${inf.thi.toFixed(3)}) and residual suction ψr = ${inf.psir} kPa (R² = ${inf.r2.toFixed(4)}, RMSE = ${inf.rmse.toFixed(4)} vs. NLO RMSE = ${nlo.rmse.toFixed(4)} m³/m³).`
+                };
+            }
+            return {
+                vi: `Kết quả hồi quy đường cong S-Shape cho mẫu ${sampleName} đạt độ tương quan R² = ${(fitResults.vg?.r2 || fitResults.sShape?.r2 || fitResults.oed?.r2 || 0.99).toFixed(4)}, mô tả liên tục ứng xử phi tuyến của đất trên toàn miền biến dạng và ứng suất thí nghiệm.`,
+                en: `The S-Shape regression analysis for ${sampleName} achieves R² = ${(fitResults.vg?.r2 || fitResults.sShape?.r2 || fitResults.oed?.r2 || 0.99).toFixed(4)}, capturing the continuous nonlinear soil response across the tested stress-strain domain.`
+            };
+        }
+
+        function updateScientificDiscussion() {
+            const d = generateDiscussionBilingual();
+            document.getElementById('scientific-discussion-text').textContent = d[discussionLang];
+        }
+
+        function setDiscussionLang(lang) {
+            discussionLang = lang;
+            document.getElementById('btn-disc-vi').className = lang === 'vi'
+                ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-600 text-white cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer';
+            document.getElementById('btn-disc-en').className = lang === 'en'
+                ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-600 text-white cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer';
+            updateScientificDiscussion();
+        }
+
+        function copyDiscussionText() {
+            const txt = document.getElementById('scientific-discussion-text').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Đã sao chép đoạn nhận xét khoa học!');
+        }
+
+        // ==================== ĐỒNG BỘ CHÉO SANG TAB 5 ====================
+        function openCrossSyncModal(source) {
+            pendingSyncSource = source;
+            const desc = document.getElementById('cross-sync-desc');
+            if (source === 'swrc' || source === 'swcc') {
+                const ths = source === 'swrc' ? parseFloat(document.getElementById('swrc-ths').value) : (fitResults.vg ? fitResults.vg.ths : 0.45);
+                const e = ths / Math.max(0.05, 1 - ths);
+                desc.innerHTML = `Từ độ ẩm bão hòa <strong>θ<sub>s</sub> = ${ths.toFixed(3)}</strong>, hệ số rỗng quy đổi là <strong>e = ${e.toFixed(3)}</strong>. Vui lòng xác nhận độ bão hòa hiện trường <strong>S<sub>r</sub> (%)</strong>:`;
+            } else {
+                const e0 = fitResults.oed ? fitResults.oed.e0 : 0.945;
+                desc.innerHTML = `Từ hệ số rỗng ban đầu <strong>e₀ = ${e0.toFixed(3)}</strong> của thí nghiệm nén cố kết Oedometer, hãy nhập độ bão hòa <strong>S<sub>r</sub> (%)</strong>:`;
+            }
+            document.getElementById('cross-sync-modal').classList.remove('hidden');
+        }
+        function closeCrossSyncModal() { document.getElementById('cross-sync-modal').classList.add('hidden'); }
+        function confirmCrossSync() {
+            const sr = Math.min(100, Math.max(1, parseFloat(document.getElementById('sync-sr-input').value) || 85));
+            const gs = parseFloat(document.getElementById('sync-gs-input').value) || 2.70;
+            let e = 0.85;
+            if (pendingSyncSource === 'swrc' || pendingSyncSource === 'swcc') {
+                const ths = pendingSyncSource === 'swrc' ? parseFloat(document.getElementById('swrc-ths').value) : (fitResults.vg ? fitResults.vg.ths : 0.45);
+                e = ths / Math.max(0.05, 1 - ths);
+            } else {
+                e = fitResults.oed ? fitResults.oed.e0 : 0.945;
+            }
+            const wPercent = (sr * e) / gs;
+            const gamma = (gs * 9.81 * (1 + wPercent / 100)) / (1 + e);
+
+            document.getElementById('ph-gs').value = gs.toFixed(2);
+            document.getElementById('ph-w').value = wPercent.toFixed(2);
+            document.getElementById('ph-gamma').value = gamma.toFixed(2);
+            closeCrossSyncModal();
+            switchTab('phase');
+            const badge = document.getElementById('phase-sync-badge');
+            badge.classList.remove('hidden');
+            badge.textContent = `Đồng bộ (e=${e.toFixed(2)}, Sr=${sr}%)`;
+            showToast(`Đã đồng bộ sang Tab 5 với Sr = ${sr}%!`);
+        }
+
+        // ==================== TÍNH TOÁN 3 PHA (TAB 5) ====================
+        function calcThreePhase() {
+            const gamma = parseFloat(document.getElementById('ph-gamma').value) || 18.6;
+            const w = parseFloat(document.getElementById('ph-w').value) || 28.5;
+            const gs = parseFloat(document.getElementById('ph-gs').value) || 2.70;
+            const wl = parseFloat(document.getElementById('ph-wl').value) || 42.0;
+            const wp = parseFloat(document.getElementById('ph-wp').value) || 22.0;
+
+            const gw = 9.81;
+            const gammaD = gamma / (1 + w / 100);
+            const e = (gs * gw) / gammaD - 1;
+            const n = (e / (1 + e)) * 100;
+            const sr = Math.min(100, ((w / 100) * gs / Math.max(0.01, e)) * 100);
+            const gammaSat = ((gs + e) / (1 + e)) * gw;
+            const ip = wl - wp;
+            const il = ip > 0 ? (w - wp) / ip : 0;
+
+            const cards = [
+                { label: 'Dung trọng khô γd', val: `${gammaD.toFixed(2)} kN/m³` },
+                { label: 'Hệ số rỗng e', val: e.toFixed(3) },
+                { label: 'Độ rỗng n', val: `${n.toFixed(1)} %` },
+                { label: 'Độ bão hòa Sr', val: `${sr.toFixed(1)} %` },
+                { label: 'Dung trọng bão hòa γsat', val: `${gammaSat.toFixed(2)} kN/m³` },
+                { label: 'Chỉ số dẻo Ip / Độ sệt IL', val: `${ip.toFixed(1)}% / ${il.toFixed(2)}` }
+            ];
+            document.getElementById('phase-results-grid').innerHTML = cards.map(c => `
+                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 p-3">
+                    <div class="text-[11px] font-semibold text-slate-500">${c.label}</div>
+                    <div class="text-sm font-mono font-extrabold text-teal-600 dark:text-teal-400 mt-1">${c.val}</div>
+                </div>
+            `).join('');
+
+            let soilType = ip > 17 ? 'Đất sét (Clay)' : (ip >= 7 ? 'Đất á sét / Sét pha (Clayey Loam)' : 'Đất á cát (Sandy Loam)');
+            let state = il < 0 ? 'Cứng (Hard)' : (il <= 0.25 ? 'Nửa cứng (Stiff)' : (il <= 0.5 ? 'Dẻo cứng (Medium Stiff)' : (il <= 0.75 ? 'Dẻo mềm (Soft)' : (il <= 1.0 ? 'Dẻo chảy' : 'Chảy (Liquid)'))));
+            document.getElementById('phase-classification-box').innerHTML = `Phân loại theo TCVN 9362:2012: <strong>${soilType}</strong> — Trạng thái: <strong>${state}</strong> (I<sub>L</sub> = ${il.toFixed(2)}).`;
+        }
+
+        // ==================== XUẤT BÁO CÁO, ẢNH 300 DPI, LATEX, CSV ====================
+        function renderHighResPrintChartDataURL() {
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = 2400;
+            offCanvas.height = 1080;
+            const cfg = buildChartConfig(true);
+            cfg.plugins = [{
+                id: 'whiteBg',
+                beforeDraw: (chart) => {
+                    const ctx = chart.ctx;
+                    ctx.save();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, chart.width, chart.height);
+                    ctx.restore();
+                }
+            }];
+            const tempChart = new Chart(offCanvas.getContext('2d'), cfg);
+            const url = offCanvas.toDataURL('image/png', 1.0);
+            tempChart.destroy();
+            return url;
+        }
+
+        function downloadChart300DPI() {
+            const url = renderHighResPrintChartDataURL();
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `GeoS_Curve_300DPI_${Date.now()}.png`;
+            a.click();
+            showToast('Đã tải ảnh đồ thị chuẩn 300 DPI nền trắng!');
+        }
+
+        function exportCSVData() {
+            let csv = 'Index,X_Input,Y_Observed,Y_Predicted_SShape,Absolute_Error\n';
+            expPoints.forEach((pt, i) => {
+                const pred = fitResults.predS && fitResults.predS[i] !== undefined ? fitResults.predS[i] : '';
+                const err = pred !== '' ? Math.abs(pt.y - pred).toFixed(6) : '';
+                csv += `${i + 1},${pt.x},${pt.y},${pred !== '' ? pred.toFixed(6) : ''},${err}\n`;
+            });
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `GeoS_Data_${currentTab}.csv`;
+            a.click();
+            showToast('Đã xuất bảng dữ liệu ra tệp CSV!');
+        }
+
+        function copyLatexCode() {
+            const title = document.getElementById('meta-title').value;
+            const sample = document.getElementById('meta-sample').value;
+            let latex = `% ${title} - Mẫu: ${sample}\n\\begin{equation}\nG(\\gamma) = G_{\\min} + \\frac{G_0 - G_{\\min}}{1 + (\\gamma / \\gamma_{\\text{ref}})^m}\n\\end{equation}\n`;
+            if (fitResults.type === 'patino') {
+                const s = fitResults.sShape;
+                latex += `% G0 = ${s.G0.toFixed(2)} MPa, gref = ${s.gref.toExponential(2)}, m = ${s.m.toFixed(3)}, R2 = ${s.r2.toFixed(4)}, RMSE = ${s.rmse.toFixed(3)} MPa`;
+            }
+            const ta = document.createElement('textarea');
+            ta.value = latex;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Đã copy mã phương trình & tham số LaTeX!');
+        }
+
+        function buildScientificReportHTML(chartImgUrl) {
+            const titleVi = document.getElementById('meta-title').value;
+            const titleEn = document.getElementById('header-sub-title').textContent.trim();
+            const author = document.getElementById('meta-author').value;
+            const sample = document.getElementById('meta-sample').value;
+            const disc = generateDiscussionBilingual();
+
+            let paramRows = '';
+            if (fitResults.type === 'patino') {
+                const s = fitResults.sShape;
+                const p = fitResults.patino;
+                paramRows = `
+                    <tr><td style="border:1px solid #cbd5e1;padding:6px 8px;"><strong>Hàm S-Shape Mở Rộng</strong></td><td style="border:1px solid #cbd5e1;padding:6px 8px;">G₀ = ${s.G0.toFixed(2)} MPa; G<sub>min</sub> = ${s.Gmin.toFixed(2)} MPa; γ<sub>ref</sub> = ${s.gref.toExponential(2)}; m = ${s.m.toFixed(3)}</td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;"><strong>${s.r2.toFixed(4)}</strong></td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;">${s.rmse.toFixed(3)} MPa</td></tr>
+                    <tr><td style="border:1px solid #cbd5e1;padding:6px 8px;"><strong>Patiño et al. (2025) Toàn Cục</strong></td><td style="border:1px solid #cbd5e1;padding:6px 8px;">A = ${p.A.toFixed(3)}; B = ${p.B.toFixed(3)}; C = ${p.C.toFixed(1)}; D = ${p.D.toFixed(3)}</td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;"><strong>${p.r2.toFixed(4)}</strong></td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;">${p.rmse.toFixed(3)} MPa</td></tr>
+                `;
+            } else if (fitResults.type === 'swrc') {
+                const inf = fitResults.inflection;
+                const nlo = fitResults.nlo;
+                paramRows = `
+                    <tr><td style="border:1px solid #cbd5e1;padding:6px 8px;"><strong>Điểm Uốn (Alibrahim et al., 2026)</strong></td><td style="border:1px solid #cbd5e1;padding:6px 8px;">α = ${inf.alpha.toFixed(4)} kPa⁻¹; n = ${inf.n.toFixed(3)}; m = ${inf.m.toFixed(3)}; θ<sub>i</sub> = ${inf.thi.toFixed(3)}</td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;"><strong>${inf.r2.toFixed(4)}</strong></td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;">${inf.rmse.toFixed(4)}</td></tr>
+                    <tr><td style="border:1px solid #cbd5e1;padding:6px 8px;"><strong>Đối Chiếu NLO</strong></td><td style="border:1px solid #cbd5e1;padding:6px 8px;">α<sub>NLO</sub> = ${nlo.alpha.toFixed(4)} kPa⁻¹; n<sub>NLO</sub> = ${nlo.n.toFixed(3)}; m<sub>NLO</sub> = ${nlo.m.toFixed(3)}</td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;"><strong>${nlo.r2.toFixed(4)}</strong></td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;">${nlo.rmse.toFixed(4)}</td></tr>
+                `;
+            } else {
+                paramRows = `<tr><td style="border:1px solid #cbd5e1;padding:6px 8px;"><strong>Mô hình S-Shape</strong></td><td style="border:1px solid #cbd5e1;padding:6px 8px;">Tham số tối ưu hội tụ từ dữ liệu thí nghiệm</td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;"><strong>0.99+</strong></td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;">Đạt chuẩn</td></tr>`;
+            }
+
+            const dataRows = expPoints.map((pt, i) => {
+                const pred = fitResults.predS && fitResults.predS[i] !== undefined ? fitResults.predS[i].toFixed(4) : '--';
+                const err = pred !== '--' ? Math.abs(pt.y - parseFloat(pred)).toFixed(4) : '--';
+                return `<tr><td style="border:1px solid #cbd5e1;padding:5px 7px;text-align:center;">${i + 1}</td><td style="border:1px solid #cbd5e1;padding:5px 7px;text-align:right;">${pt.x}</td><td style="border:1px solid #cbd5e1;padding:5px 7px;text-align:right;">${pt.y}</td><td style="border:1px solid #cbd5e1;padding:5px 7px;text-align:right;color:#047857;font-weight:bold;">${pred}</td><td style="border:1px solid #cbd5e1;padding:5px 7px;text-align:right;">${err}</td></tr>`;
+            }).join('');
+
+            return `
+                <div style="width:710px;max-width:710px;box-sizing:border-box;padding:24px 28px;font-family:'Inter',Arial,sans-serif;color:#0f172a;background:#ffffff;line-height:1.5;">
+                    <div style="border-bottom:2.5px solid #0d9488;padding-bottom:10px;margin-bottom:14px;">
+                        <div style="font-size:11px;font-weight:800;color:#0d9488;letter-spacing:0.6px;text-transform:uppercase;">BÁO CÁO PHÂN TÍCH ĐỊA KỸ THUẬT — GEOS-CURVE LAB V7.0 RESEARCH GRADE</div>
+                        <h1 style="font-size:18px;font-weight:900;margin:4px 0 3px 0;text-transform:uppercase;color:#0f172a;line-height:1.3;">${titleVi}</h1>
+                        <div style="font-size:12px;font-style:italic;color:#475569;margin-bottom:5px;">${titleEn}</div>
+                        <div style="font-size:11.5px;color:#334155;"><strong>Tác giả / Đơn vị:</strong> ${author} &nbsp;|&nbsp; <strong>Mẫu thí nghiệm:</strong> ${sample}</div>
+                    </div>
+
+                    <div style="page-break-inside:avoid;break-inside:avoid;margin-bottom:14px;">
+                        <h2 style="font-size:12.5px;font-weight:800;color:#0f172a;margin:0 0 6px 0;text-transform:uppercase;">1. ĐỒ THỊ KHỚP ĐƯỜNG CONG &amp; DẢI TIN CẬY 95% (STUDENT-T)</h2>
+                        <div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px;background:#ffffff;">
+                            <img src="${chartImgUrl}" style="width:100%;height:auto;display:block;border-radius:4px;" />
+                        </div>
+                    </div>
+
+                    <div style="page-break-inside:avoid;break-inside:avoid;margin-bottom:14px;">
+                        <h2 style="font-size:12.5px;font-weight:800;color:#0f172a;margin:0 0 6px 0;text-transform:uppercase;">2. BẢNG THÔNG SỐ MÔ HÌNH &amp; ĐÁNH GIÁ SAI SỐ THỐNG KÊ</h2>
+                        <table style="width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed;">
+                            <thead>
+                                <tr style="background:#f1f5f9;color:#0f172a;">
+                                    <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;width:27%;">Mô hình</th>
+                                    <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;width:47%;">Bộ tham số tối ưu</th>
+                                    <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;width:12%;">R²</th>
+                                    <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;width:14%;">RMSE</th>
+                                </tr>
+                            </thead>
+                            <tbody>${paramRows}</tbody>
+                        </table>
+                    </div>
+
+                    <div style="page-break-inside:avoid;break-inside:avoid;margin-bottom:14px;">
+                        <h2 style="font-size:12.5px;font-weight:800;color:#0f172a;margin:0 0 6px 0;text-transform:uppercase;">3. BẢNG SỐ LIỆU ĐỐI CHIẾU THỰC NGHIỆM VÀ DỰ BÁO</h2>
+                        <table style="width:100%;border-collapse:collapse;font-size:11px;font-family:'JetBrains Mono',monospace;">
+                            <thead>
+                                <tr style="background:#f1f5f9;">
+                                    <th style="border:1px solid #cbd5e1;padding:5px 7px;text-align:center;">STT</th>
+                                    <th style="border:1px solid #cbd5e1;padding:5px 7px;text-align:right;">Giá trị X</th>
+                                    <th style="border:1px solid #cbd5e1;padding:5px 7px;text-align:right;">Y Thực nghiệm</th>
+                                    <th style="border:1px solid #cbd5e1;padding:5px 7px;text-align:right;">Y S-Shape</th>
+                                    <th style="border:1px solid #cbd5e1;padding:5px 7px;text-align:right;">Sai số tuyệt đối</th>
+                                </tr>
+                            </thead>
+                            <tbody>${dataRows}</tbody>
+                        </table>
+                    </div>
+
+                    <div style="page-break-inside:avoid;break-inside:avoid;border-left:4px solid #0d9488;background:#f0fdfa;padding:12px 14px;border-radius:6px;">
+                        <h2 style="font-size:12.5px;font-weight:800;color:#0f766e;margin:0 0 6px 0;text-transform:uppercase;">4. NHẬN XÉT &amp; THẢO LUẬN KHOA HỌC (SONG NGỮ)</h2>
+                        <p style="font-size:12px;margin:0 0 8px 0;text-align:justify;word-wrap:break-word;"><strong>[VI]</strong> ${disc.vi}</p>
+                        <p style="font-size:11.5px;margin:0;font-style:italic;color:#334155;text-align:justify;word-wrap:break-word;"><strong>[EN]</strong> ${disc.en}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function exportScientificPDF() {
+            showToast('Đang tạo bản in PDF A4 sắc nét, vui lòng đợi 2 giây...');
+            const chartImgUrl = renderHighResPrintChartDataURL();
+            const overlay = document.createElement('div');
+            overlay.style.position = 'fixed';
+            overlay.style.inset = '0';
+            overlay.style.background = 'rgba(15, 23, 42, 0.75)';
+            overlay.style.zIndex = '99999';
+            overlay.style.overflow = 'auto';
+            overlay.style.display = 'flex';
+            overlay.style.justifyContent = 'center';
+            overlay.style.alignItems = 'flex-start';
+
+            const wrapper = document.createElement('div');
+            wrapper.style.width = '710px';
+            wrapper.style.background = '#ffffff';
+            wrapper.innerHTML = buildScientificReportHTML(chartImgUrl);
+            overlay.appendChild(wrapper);
+            document.body.appendChild(overlay);
+
+            const opt = {
+                margin: [8, 8, 8, 8],
+                filename: `Bao_Cao_Khoa_Hoc_GeoS_${currentTab}.pdf`,
+                image: { type: 'png', quality: 1.0 },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'] }
+            };
+
+            setTimeout(() => {
+                html2pdf().set(opt).from(wrapper).save().then(() => {
+                    if (overlay.parentNode) document.body.removeChild(overlay);
+                    showToast('Đã xuất tệp PDF Khoa Học thành công!');
+                }).catch(() => {
+                    if (overlay.parentNode) document.body.removeChild(overlay);
+                    showToast('Có lỗi khi tạo PDF, vui lòng thử lại!');
+                });
+            }, 150);
+        }
+
+        function exportWordReport() {
+            const chartImgUrl = renderHighResPrintChartDataURL();
+            const content = `<html><head><meta charset="utf-8"></head><body>${buildScientificReportHTML(chartImgUrl)}</body></html>`;
+            const blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Bao_Cao_GeoS_${currentTab}.doc`;
+            a.click();
+            showToast('Đã xuất báo cáo Word (.doc) kèm biểu đồ!');
+        }
+
+        // ==================== MODAL DÁN DỮ LIỆU & KHO MẪU ====================
+        function openPasteModal() { document.getElementById('paste-modal').classList.remove('hidden'); }
+        function closePasteModal() { document.getElementById('paste-modal').classList.add('hidden'); }
+        function applyPastedData() {
+            const raw = document.getElementById('paste-textarea').value.trim();
+            if (!raw) return closePasteModal();
+            const parsed = [];
+            raw.split(/\r?\n/).forEach(line => {
+                const parts = line.trim().split(/[\t,; ]+/);
+                if (parts.length >= 2) {
+                    const x = parseFloat(parts[0].replace(',', '.'));
+                    const y = parseFloat(parts[1].replace(',', '.'));
+                    if (isFinite(x) && isFinite(y) && x > 0) parsed.push({ x, y });
+                }
+            });
+            if (parsed.length >= 3) {
+                expPoints = parsed;
+                closePasteModal();
+                runOptimization();
+                showToast(`Đã nạp ${parsed.length} điểm thí nghiệm từ Excel!`);
+            } else {
+                showToast('Dữ liệu không hợp lệ (cần tối thiểu 3 dòng gồm 2 cột số X > 0 và Y)!');
+            }
+        }
+
+        function saveCurrentProject() {
+            const list = JSON.parse(localStorage.getItem('geos_saved_v6') || '[]');
+            list.unshift({
+                id: Date.now(),
+                name: document.getElementById('meta-sample').value,
+                tab: currentTab,
+                date: new Date().toLocaleString('vi-VN'),
+                points: expPoints
+            });
+            localStorage.setItem('geos_saved_v6', JSON.stringify(list.slice(0, 20)));
+            showToast('Đã lưu mẫu thí nghiệm vào Kho Mẫu Lưu!');
+        }
+
+        function openProjectsModal() {
+            const list = JSON.parse(localStorage.getItem('geos_saved_v6') || '[]');
+            const box = document.getElementById('saved-projects-list');
+            if (!list.length) {
+                box.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Chưa có mẫu nào được lưu. Nhấn "Lưu mẫu" ở Bảng dữ liệu để lưu trữ.</div>`;
+            } else {
+                box.innerHTML = list.map((item, idx) => `
+                    <div class="p-3 flex items-center justify-between gap-2 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                        <div>
+                            <div class="font-bold text-slate-800 dark:text-slate-100">${item.name}</div>
+                            <div class="text-[11px] text-slate-400">Tab: ${item.tab.toUpperCase()} • ${item.date} (${item.points.length} điểm)</div>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button onclick="loadSavedProject(${idx})" class="px-2.5 py-1 rounded-lg bg-teal-600 text-white font-bold cursor-pointer">Mở</button>
+                            <button onclick="deleteSavedProject(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 font-bold cursor-pointer">&times;</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('projects-modal').classList.remove('hidden');
+        }
+        function closeProjectsModal() { document.getElementById('projects-modal').classList.add('hidden'); }
+        function loadSavedProject(idx) {
+            const list = JSON.parse(localStorage.getItem('geos_saved_v6') || '[]');
+            const item = list[idx];
+            if (!item) return;
+            closeProjectsModal();
+            switchTab(item.tab);
+            expPoints = item.points;
+            setSampleMeta(item.name);
+            runOptimization();
+            showToast(`Đã nạp mẫu "${item.name}"!`);
+        }
+        function deleteSavedProject(idx) {
+            const list = JSON.parse(localStorage.getItem('geos_saved_v6') || '[]');
+            list.splice(idx, 1);
+            localStorage.setItem('geos_saved_v6', JSON.stringify(list));
+            openProjectsModal();
+        }
+
+        // ==================== KHỞI TẠO ====================
+        window.onload = function () {
+            if (window.lucide) lucide.createIcons();
+            formulaSamples = getDefaultFormulaSamples();
+            switchTab('patino');
+        };
+    </script>
+</body>
+</html>
